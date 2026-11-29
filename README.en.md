@@ -22,7 +22,8 @@ Grab `LanShare-1.2.0-portable.exe` from [Releases](https://github.com/Yangshengy
 - **Live sync**: SSE push — a message sent from another device appears instantly, no refresh; unread counts show up while you are on the Files tab
 - **Text / links**: `Enter` sends, `Shift+Enter` for a newline, URLs become clickable, every message has one-click copy
 - **Cross-device**: phones, tablets and other computers on the same WiFi connect straight from the browser
-- **Details**: single-instance lock, automatic port fallback when 8080 is taken, virtual adapters (Hyper-V / WSL / VMware / VPN) filtered out, follows system dark mode, auto-reconnect on drop
+- **Dark mode switch**: the moon / sun button next to the tabs flips between light and dark instantly and remembers your choice; first launch follows the system theme
+- **Details**: single-instance lock, automatic port fallback when 8080 is taken, virtual adapters (Hyper-V / WSL / VMware / VPN) filtered out, auto-reconnect on drop
 
 ## Quick start
 

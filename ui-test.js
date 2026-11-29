@@ -194,6 +194,26 @@ async function main() {
     })()`);
   check('搜索过滤消息与文件', search.msgs === 1 && search.files === 1, JSON.stringify(search));
 
+  /* 8. 夜间模式开关：切换后立即生效并记住偏好 */
+  const themeBefore = await evalJS(ws, `(() => ({
+      dark: document.documentElement.classList.contains('dark'),
+      stored: localStorage.getItem('lan-share-theme')
+    }))()`);
+  await evalJS(ws, `document.getElementById('themeToggle').click(); 'ok'`);
+  await sleep(250);
+  const themeAfter = await evalJS(ws, `(() => ({
+      dark: document.documentElement.classList.contains('dark'),
+      stored: localStorage.getItem('lan-share-theme'),
+      title: document.getElementById('themeToggle').getAttribute('title')
+    }))()`);
+  check(
+    '夜间模式开关',
+    themeAfter.dark === !themeBefore.dark && themeAfter.stored === (themeAfter.dark ? 'dark' : 'light'),
+    JSON.stringify({ before: themeBefore, after: themeAfter })
+  );
+  await evalJS(ws, `document.getElementById('themeToggle').click(); 'ok'`);
+  await sleep(200);
+
   await shot(ws, path.join(__dirname, 'ui-text.png'));
 
   /* 8. 文件页签 */

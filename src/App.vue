@@ -16,6 +16,16 @@
         <button class="tab" :class="{ active: tab === 'files' }" data-tab="files" type="button" @click="switchTab('files')">
           文件<span id="fileCount" class="count">{{ files.length }}</span>
         </button>
+        <button
+          id="themeToggle"
+          class="theme-toggle"
+          type="button"
+          :title="isDark ? '切换到日间模式' : '切换到夜间模式'"
+          :aria-label="isDark ? '切换到日间模式' : '切换到夜间模式'"
+          @click="toggleTheme"
+        >
+          <el-icon :size="17"><Sunny v-if="isDark" /><Moon v-else /></el-icon>
+        </button>
       </nav>
 
       <ChatPane
@@ -46,6 +56,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ElMessage } from 'element-plus';
+import { Moon, Sunny } from '@element-plus/icons-vue';
 import AppHeader from './components/AppHeader.vue';
 import ChatPane from './components/ChatPane.vue';
 import FilesPane from './components/FilesPane.vue';
@@ -75,8 +86,10 @@ const previewVisible = ref(false);
 const previewFile = ref<ShareFile | null>(null);
 const chatRef = ref<ChatPaneExpose | null>(null);
 const filesRef = ref<FilesPaneExpose | null>(null);
+const isDark = ref(document.documentElement.classList.contains('dark'));
 
 let es: EventSource | null = null;
+let themeObserver: MutationObserver | null = null;
 
 const address = computed(() => {
   if (!info.value) return '';
@@ -90,11 +103,16 @@ onMounted(() => {
   loadInitialData();
   connect();
   window.addEventListener('paste', onPaste);
+  themeObserver = new MutationObserver(() => {
+    isDark.value = document.documentElement.classList.contains('dark');
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 });
 
 onBeforeUnmount(() => {
   if (es) es.close();
   window.removeEventListener('paste', onPaste);
+  themeObserver?.disconnect();
 });
 
 function switchTab(name: 'text' | 'files') {
@@ -102,6 +120,16 @@ function switchTab(name: 'text' | 'files') {
   if (name === 'text') {
     unread.value = 0;
     nextTick(() => chatRef.value?.onActivate());
+  }
+}
+
+function toggleTheme() {
+  isDark.value = !isDark.value;
+  document.documentElement.classList.toggle('dark', isDark.value);
+  try {
+    localStorage.setItem('lan-share-theme', isDark.value ? 'dark' : 'light');
+  } catch (_e) {
+    /* 隐私模式可能不可用 */
   }
 }
 

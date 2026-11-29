@@ -5,16 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>局域网互传</title>
 <link rel="icon" href="./assets/icons/app.png">
+<script>
+  try {
+    var savedTheme = localStorage.getItem('lan-share-theme');
+    if (savedTheme === 'dark' || (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+</script>
 <style>
   html,body{height:100%;margin:0}
   body{background:#f4f6f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
   @media (prefers-color-scheme: dark){body{background:#0d0f13}}
+  .dark body{background:#0d0f13}
   .boot{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f4f6f8;transition:opacity .35s ease,visibility .35s}
   @media (prefers-color-scheme: dark){.boot{background:#0d0f13}}
+  .dark .boot{background:#0d0f13}
   .boot.hide{opacity:0;visibility:hidden;pointer-events:none}
   .boot-logo{width:64px;height:64px;border-radius:18px;object-fit:cover;display:block;box-shadow:0 12px 30px rgba(37,99,235,.28);animation:bootFloat 1.8s ease-in-out infinite}
   .boot-name{font-size:14px;color:#8d949e;letter-spacing:1px}
+  .dark .boot-name{color:#8b929e}
   .boot-bar{width:120px;height:3px;border-radius:2px;background:#e8ebf0;overflow:hidden}
+  .dark .boot-bar{background:#242a33}
   .boot-bar i{display:block;width:40%;height:100%;border-radius:2px;background:linear-gradient(90deg,#2bd47f,#63c8ff);animation:bootSlide 1.2s ease-in-out infinite}
   @keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes bootSlide{from{transform:translateX(-110%)}to{transform:translateX(320%)}}

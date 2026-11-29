@@ -9,11 +9,27 @@ import './styles/main.css';
 import './styles/preview.css';
 import { resolveDeviceName } from './device';
 
-function applyColorScheme() {
+const THEME_KEY = 'lan-share-theme';
+
+function applyTheme(dark: boolean) {
+  document.documentElement.classList.toggle('dark', dark);
+}
+
+function initTheme() {
+  let saved: string | null = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (_e) { /* 隐私模式可能不可用 */ }
+  if (saved === 'dark' || saved === 'light') {
+    applyTheme(saved === 'dark');
+    return;
+  }
+
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  const apply = (dark: boolean) => document.documentElement.classList.toggle('dark', dark);
-  apply(mq.matches);
-  mq.addEventListener('change', e => apply(e.matches));
+  applyTheme(mq.matches);
+  mq.addEventListener('change', event => {
+    let explicit: string | null = null;
+    try { explicit = localStorage.getItem(THEME_KEY); } catch (_e) { /* noop */ }
+    if (!explicit) applyTheme(event.matches);
+  });
 }
 
 function hideBoot() {
@@ -23,7 +39,7 @@ function hideBoot() {
   window.setTimeout(() => el.remove(), 420);
 }
 
-applyColorScheme();
+initTheme();
 window.deviceName = resolveDeviceName();
 
 const app = createApp(App);

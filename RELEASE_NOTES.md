@@ -21,6 +21,7 @@ Windows 便携版单文件 exe，双击即用。同一 WiFi 下的手机、平�
   - ZIP：列出压缩包内文件目录
   - 旧版 .doc / .xls / .ppt 和 rar / 7z 提示下载后用本地软件打开
 - **文件页签升级**：每个文件都有「预览 / 下载 / 删除」，预览直接读局域网数据，不产生额外下载
+- **新增夜间模式开关**：页签右侧月亮 / 太阳按钮一键切换日间 / 夜间主题，偏好保存在本地；首次打开仍跟随系统深浅色，启动画面也会同步
 - 修复表格预览表头样式冲突、PPT 兼容模式高度与背景、Excel 多行表头错位等问题
 
 ### 使用
@@ -63,6 +64,7 @@ Portable single-file Windows build. Run it, then open the address shown in the w
   - ZIP: file listing inside the archive
   - Legacy .doc / .xls / .ppt and rar / 7z prompt you to download and open locally
 - **Files tab upgrade**: every file has Preview / Download / Delete; preview streams over the LAN instead of downloading a copy
+- **Dark mode switch**: a moon / sun button beside the tabs flips between light and dark instantly, remembers the choice locally, and the startup screen follows it too
 - Fixed sticky/stacked table headers, PPT fallback height and background, and Excel header alignment
 
 Unsigned binary: on SmartScreen choose "More info → Run anyway". No authentication — use it only on a trusted LAN. Messages are kept in memory (last 200) and cleared on restart. Preview streams over the LAN from the host PC; files never pass through a third-party service.
