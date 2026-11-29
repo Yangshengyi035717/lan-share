@@ -30,6 +30,30 @@
     display:flex; flex-direction:column; padding:14px 14px 10px; gap:10px;
   }
 
+  /* ---------- 启动加载遮罩（网页端） ---------- */
+  .boot{
+    position:fixed; inset:0; z-index:999; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; background:var(--bg);
+    transition:opacity .35s ease, visibility .35s;
+  }
+  .boot.hide{opacity:0; visibility:hidden; pointer-events:none}
+  .boot-logo{
+    width:64px; height:64px; border-radius:18px; display:grid; place-items:center; font-size:30px;
+    background:linear-gradient(135deg,#63c8ff,#2563eb);
+    box-shadow:0 12px 30px rgba(37,99,235,.28);
+    animation:bootFloat 1.8s ease-in-out infinite;
+  }
+  .boot-name{font-size:14px; color:var(--sub); letter-spacing:1px}
+  .boot-bar{width:120px; height:3px; border-radius:2px; background:var(--line); overflow:hidden}
+  .boot-bar i{
+    display:block; width:40%; height:100%; border-radius:2px;
+    background:linear-gradient(90deg,var(--green),#63c8ff);
+    animation:bootSlide 1.2s ease-in-out infinite;
+  }
+  @keyframes bootFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes bootSlide{from{transform:translateX(-110%)}to{transform:translateX(320%)}}
+  @media (prefers-reduced-motion: reduce){.boot-logo,.boot-bar i{animation:none}}
+
   /* ---------- 顶部 ---------- */
   .head{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
   .brand{display:flex; align-items:center; gap:10px; min-width:0}
@@ -218,6 +242,11 @@
 </style>
 </head>
 <body>
+<div class="boot" id="boot">
+  <div class="boot-logo">📡</div>
+  <div class="boot-name">局域网互传</div>
+  <div class="boot-bar"><i></i></div>
+</div>
 <div class="wrap">
   <header class="head">
     <div class="brand">
@@ -684,6 +713,16 @@ fetch('/api/messages').then(r => r.json())
 
 resizeInput();
 showInfo();
+
+/* 启动遮罩：首屏就绪后淡出（网页端过渡动画） */
+function hideBoot(){
+  const b = $('boot');
+  if (!b || b.classList.contains('hide')) return;
+  b.classList.add('hide');
+  setTimeout(() => b.remove(), 420);
+}
+window.addEventListener('load', () => setTimeout(hideBoot, 280));
+setTimeout(hideBoot, 2200);
 
 /* 地址复制（简化版，不依赖 copyText 的按钮逻辑） */
 addrEl.onclick = () => {

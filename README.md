@@ -8,11 +8,12 @@
 
 ## 下载
 
-从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.1.0-portable.exe`（exe 只作为发布附件提供，不入仓库）。
+从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.1.1-portable.exe`（exe 只作为发布附件提供，不入仓库）。
 
 ## 特性
 
 - **零配置**：双击 exe 即用，服务自动起在本机 8080 端口
+- **启动动画**：先出现带 logo 的启动画面，服务和窗口就绪后淡出、主界面淡入
 - **聊天式界面**：绿色气泡是自己、白色是对方，带头像、设备名与时间；顶部搜索框同时过滤消息和文件
 - **文件互传**：任意类型、支持多选；聊天里的绿色「＋」把文件发成一条文件消息（带下载 / 打开），「文件」页签是一份共享文件清单
 - **实时同步**：SSE 推送，另一台设备一发送这边立刻出现，无需刷新；停在文件页签时新消息会显示未读数字
@@ -22,7 +23,7 @@
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.1.0-portable.exe`（约 106 MB）
+1. 从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.1.1-portable.exe`（约 106 MB）
 2. 双击运行（免安装；首次运行 SmartScreen 提示「未知发布者」时选「仍要运行」）
 3. 窗口标题栏与状态栏会显示本机局域网地址，例如 `192.168.0.105:8080`
 4. 手机连同一个 WiFi，浏览器输入这个地址即可
@@ -59,7 +60,8 @@
 
 ```
 lan-share-electron/
-├── main.js            # Electron 主进程：开窗、菜单、单实例、端口选择、存储目录
+├── main.js            # Electron 主进程：启动画面、开窗、菜单、单实例、端口选择、存储目录
+├── splash.html        # 启动动画（logo 光晕 + 旋转光弧 + 进度条）
 ├── server.js          # Express 后端：上传/下载/预览/删除/消息/SSE（也可单独 node 运行）
 ├── index.html         # 前端页面：IM 版式，聊天 / 文件两个页签
 ├── test-api.js        # 后端接口自测脚本

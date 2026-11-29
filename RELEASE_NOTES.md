@@ -1,20 +1,18 @@
-## 局域网互传 v1.1.0
+## 局域网互传 v1.1.1
 
 Windows 便携版单文件 exe，双击即用。同一 WiFi 下的手机、平板、其他电脑用浏览器打开窗口里显示的地址，就能像聊天一样互传文件、文字和链接。
 
 ### 本次更新
 
-- **全新聊天式界面**：自己发的绿色气泡靠右、对方白色气泡靠左，带头像（按设备名自动配色）、设备名与时间；消息少时贴着输入框，多了自动滚到底
-- **顶部搜索框**：一个输入框同时过滤聊天消息和文件列表
-- **聊天里直接发文件**：点左下角绿色「＋」选文件 → 先上传，再以一条文件消息发进聊天流，气泡里带文件名、大小和「下载 / 打开」
-- **文件与聊天分开**：「文件」页签保留共享文件清单（文件名、大小、来自哪台设备、时间），可打开 / 下载 / 删除；文件列表与聊天记录互不干扰
-- **实时更新 + 未读提示**：SSE 推送，其他设备一发这边立刻出现，不用刷新；停在文件页签时，「聊天」页签上会累积未读数字
-- **拖拽 / 粘贴进聊天**：把文件拖进聊天区或直接 `Ctrl+V`，同样会发成文件消息
+- **启动过渡动画**：双击后先出现带 logo 的启动画面（呼吸光晕 + 旋转光弧 + 进度光条），服务和窗口就绪后淡出，主界面同时淡入，不再是一段空白等待
+- 网页端（手机 / 其他电脑）打开时也有一层轻量加载遮罩，页面就绪后自动淡出
+- 设置 `LANSHARE_SPLASH_MS` 环境变量可调整启动画面最短停留时间（默认 1100ms）
+- 其余功能与 v1.1.0 一致：聊天式界面、聊天内发文件、搜索、未读提示、文件清单
 
 ### 使用
 
-1. 下载本页附件 `LanShare-1.1.0-portable.exe`（约 106 MB）
-2. 双击运行，窗口标题与顶部会显示本机局域网地址，例如 `192.168.0.105:8080`
+1. 下载本页附件 `LanShare-1.1.1-portable.exe`（约 106 MB）
+2. 双击运行，先看到启动动画，随后进入聊天界面；窗口标题与顶部会显示本机局域网地址，例如 `192.168.0.105:8080`
 3. 手机连同一 WiFi，浏览器输入该地址即可
 
 > exe 未做代码签名，首次运行 SmartScreen 提示「未知发布者」时选「仍要运行」。
@@ -28,15 +26,13 @@ Windows 便携版单文件 exe，双击即用。同一 WiFi 下的手机、平�
 
 ### English
 
-Portable single-file Windows build. Run it, then open the address shown in the window from any phone, tablet or computer on the same WiFi — now with a chat-style UI.
+Portable single-file Windows build. Run it, then open the address shown in the window from any phone, tablet or computer on the same WiFi.
 
-**What's new in v1.1.0**
+**What's new in v1.1.1**
 
-- **Chat-style layout**: your messages in green bubbles on the right, others' in white on the left, with avatars (auto-coloured per device), device name and time
-- **One search box** filters both messages and files
-- **Send files from the chat**: the green "＋" uploads and then posts a file message with name, size, download / open
-- **Files and chat stay separate**: the Files tab keeps the shared file list (name, size, uploader, time) with open / download / delete
-- **Live updates + unread badge**: SSE push, no refresh; unread counts accumulate on the Chat tab while you are on Files
-- **Drag & drop / paste into the chat** also sends a file message
+- **Startup transition**: a splash screen with the logo (breathing halo, spinning arc, progress bar) appears first, then fades out as the main window fades in — no more blank wait
+- Browser clients get a lightweight loading overlay that fades out once the page is ready
+- Set `LANSHARE_SPLASH_MS` to change the minimum splash duration (default 1100 ms)
+- Everything else matches v1.1.0: chat-style UI, send files from the chat, search, unread badge, shared file list
 
 Unsigned binary: on SmartScreen choose "More info → Run anyway". No authentication — use it only on a trusted LAN. Messages are kept in memory (last 200) and cleared on restart.

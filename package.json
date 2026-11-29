@@ -1,6 +1,6 @@
 {
   "name": "lan-share-electron",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "局域网互传 - Electron 桌面版",
   "main": "main.js",
   "author": "LanShare",
@@ -29,6 +29,8 @@
       "main.js",
       "server.js",
       "index.html",
+      "splash.html",
+      "build/icon.png",
       "package.json"
     ],
     "asar": true,

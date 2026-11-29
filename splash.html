@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>局域网互传</title>
+<style>
+  html,body{height:100%;margin:0;background:transparent;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-user-select:none;user-select:none;}
+  .card{
+    position:absolute;inset:10px;border-radius:24px;overflow:hidden;color:#fff;
+    background:
+      radial-gradient(120% 100% at 18% 0%, #1d2c47 0%, rgba(13,17,26,0) 55%),
+      radial-gradient(90% 70% at 100% 100%, rgba(43,212,127,.16) 0%, rgba(13,17,26,0) 60%),
+      #0b0f16;
+    box-shadow:0 26px 70px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  /* 背景细网格 */
+  .grid{
+    position:absolute;inset:-40%;opacity:.35;
+    background-image:
+      linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size:34px 34px;
+    transform:perspective(600px) rotateX(52deg) translateY(30px);
+    mask-image:radial-gradient(circle at 50% 46%, #000 0%, transparent 68%);
+    -webkit-mask-image:radial-gradient(circle at 50% 46%, #000 0%, transparent 68%);
+  }
+  .stage{position:relative;width:150px;height:150px;display:grid;place-items:center;margin-bottom:18px}
+  .halo{
+    position:absolute;width:140px;height:140px;border-radius:50%;
+    background:radial-gradient(circle, rgba(43,212,127,.30) 0%, rgba(37,99,235,.20) 45%, transparent 70%);
+    animation:breathe 2.6s ease-in-out infinite;
+  }
+  .ring{
+    position:absolute;width:132px;height:132px;border-radius:50%;
+    background:conic-gradient(from 0deg, rgba(43,212,127,0), rgba(43,212,127,.85), rgba(99,200,255,.85), rgba(43,212,127,0));
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+            mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+    animation:spin 2.4s linear infinite;
+  }
+  .ring2{
+    position:absolute;width:104px;height:104px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.10);
+    animation:spin 5s linear infinite reverse;
+  }
+  .logo{
+    position:relative;width:86px;height:86px;border-radius:22px;
+    background:linear-gradient(135deg,#63c8ff,#2563eb);
+    box-shadow:0 14px 34px rgba(37,99,235,.45), inset 0 1px 0 rgba(255,255,255,.35);
+    display:grid;place-items:center;animation:float 3.2s ease-in-out infinite;
+  }
+  .logo img{width:62px;height:62px;object-fit:contain;display:block}
+  .spark{
+    position:absolute;width:5px;height:5px;border-radius:50%;background:#8ef0bd;
+    box-shadow:0 0 10px rgba(43,212,127,.9);opacity:.85;
+    animation:orbit 3.6s linear infinite;
+  }
+  .title{font-size:21px;font-weight:700;letter-spacing:2px;margin:0}
+  .sub{
+    margin-top:10px;font-size:12px;color:#8b97a8;letter-spacing:.6px;
+    display:flex;align-items:center;gap:2px;
+  }
+  .dots i{
+    display:inline-block;width:8px;text-align:center;font-style:normal;
+    animation:blink 1.4s infinite;
+  }
+  .dots i:nth-child(2){animation-delay:.2s}
+  .dots i:nth-child(3){animation-delay:.4s}
+  .bar{
+    position:absolute;left:28px;right:28px;bottom:30px;height:2px;border-radius:2px;
+    background:rgba(255,255,255,.10);overflow:hidden;
+  }
+  .bar i{
+    position:absolute;top:0;left:-40%;width:40%;height:100%;border-radius:2px;
+    background:linear-gradient(90deg, rgba(43,212,127,0), #2bd47f, #63c8ff, rgba(99,200,255,0));
+    animation:slide 1.6s cubic-bezier(.45,.05,.55,.95) infinite;
+  }
+  .foot{
+    position:absolute;bottom:38px;font-size:10px;color:#5d6878;letter-spacing:1px;
+  }
+  @keyframes breathe{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes orbit{from{transform:rotate(0) translateX(74px) rotate(0)}to{transform:rotate(360deg) translateX(74px) rotate(-360deg)}}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  @keyframes slide{from{left:-45%}to{left:105%}}
+  @media (prefers-reduced-motion: reduce){
+    .halo,.ring,.ring2,.logo,.spark,.bar i,.dots i{animation:none}
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="grid"></div>
+    <div class="stage">
+      <div class="halo"></div>
+      <div class="ring"></div>
+      <div class="ring2"></div>
+      <div class="logo"><img src="build/icon.png" alt=""></div>
+      <div class="spark"></div>
+    </div>
+    <h1 class="title">局域网互传</h1>
+    <div class="sub">正在启动局域网服务<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>
+    <div class="bar"><i></i></div>
+    <div class="foot">LAN SHARE</div>
+  </div>
+</body>
+</html>

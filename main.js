@@ -8,7 +8,12 @@ const { start } = require('./server');
 const APP_TITLE = '局域网互传';
 
 let mainWindow = null;
+let splashWindow = null;
+let bootStartedAt = 0;
 let session = null; // { server, port, uploadDir, ips }
+
+/* 启动画面至少展示这么久，避免一闪而过；可用环境变量覆盖（调试/测试用） */
+const SPLASH_MIN_MS = Number(process.env.LANSHARE_SPLASH_MS || 1100);
 
 /* ---------------- 文件存放目录 ---------------- */
 function resolveUploadDir() {
@@ -96,6 +101,75 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+/* ---------------- 启动画面 ---------------- */
+function createSplash() {
+  splashWindow = new BrowserWindow({
+    width: 360,
+    height: 400,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    show: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  });
+  splashWindow.loadFile(path.join(__dirname, 'splash.html'));
+  splashWindow.once('ready-to-show', () => {
+    if (splashWindow) splashWindow.show();
+  });
+  splashWindow.on('closed', () => { splashWindow = null; });
+}
+
+function fadeOutSplash() {
+  const win = splashWindow;
+  if (!win) return;
+  let opacity = 1;
+  const timer = setInterval(() => {
+    opacity -= 0.09;
+    if (!splashWindow || splashWindow.isDestroyed()) {
+      clearInterval(timer);
+      return;
+    }
+    if (opacity <= 0) {
+      clearInterval(timer);
+      try { splashWindow.destroy(); } catch (e) { /* noop */ }
+      return;
+    }
+    try { splashWindow.setOpacity(opacity); } catch (e) { /* noop */ }
+  }, 22);
+}
+
+function destroySplash() {
+  if (splashWindow && !splashWindow.isDestroyed()) {
+    try { splashWindow.destroy(); } catch (e) { /* noop */ }
+  }
+  splashWindow = null;
+}
+
+/* 主窗口淡入 */
+function fadeInWindow(win) {
+  try {
+    win.setOpacity(0);
+    win.show();
+    let opacity = 0;
+    const timer = setInterval(() => {
+      if (win.isDestroyed()) { clearInterval(timer); return; }
+      opacity += 0.08;
+      if (opacity >= 1) { opacity = 1; clearInterval(timer); }
+      try { win.setOpacity(opacity); } catch (e) { clearInterval(timer); }
+    }, 20);
+  } catch (e) {
+    win.show();
+  }
+}
+
 /* ---------------- 窗口 ---------------- */
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -114,7 +188,24 @@ function createWindow() {
     }
   });
 
-  mainWindow.once('ready-to-show', () => mainWindow.show());
+  const win = mainWindow;
+  /* 兜底：页面迟迟不就绪也不能一直卡在启动画面 */
+  const showFallback = setTimeout(() => {
+    if (win && !win.isDestroyed() && !win.isVisible()) {
+      fadeOutSplash();
+      fadeInWindow(win);
+    }
+  }, 12000);
+  win.once('ready-to-show', () => {
+    clearTimeout(showFallback);
+    if (!win || win.isDestroyed()) return;
+    const remaining = Math.max(0, SPLASH_MIN_MS - (Date.now() - bootStartedAt));
+    setTimeout(() => {
+      if (!win || win.isDestroyed()) return;
+      fadeOutSplash();
+      fadeInWindow(win);
+    }, remaining);
+  });
   mainWindow.loadURL('http://127.0.0.1:' + session.port + '/');
 
   // 预览类链接交给系统默认应用/浏览器打开
@@ -135,6 +226,8 @@ function createWindow() {
 
 /* ---------------- 启动 ---------------- */
 async function boot() {
+  bootStartedAt = Date.now();
+  createSplash();
   const uploadDir = resolveUploadDir();
   session = await start(uploadDir, path.join(__dirname, 'index.html'), 8080);
   createWindow();
@@ -165,6 +258,7 @@ if (!gotLock) {
     .then(boot)
     .catch(err => {
       // 起不来时给出可见提示，避免静默失败
+      destroySplash();
       const { dialog } = require('electron');
       dialog.showErrorBox('启动失败', String(err && err.stack || err));
       app.quit();
