@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的 tag（例如 v1.0.0），必须已经存在'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 校验 tag 与 package.json 版本一致
+        shell: pwsh
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne $env:TAG) {
+            Write-Error "tag $env:TAG 与 package.json 版本 v$version 不一致"
+            exit 1
+          }
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 打包便携版 exe
+        run: npm run dist
+
+      - name: 检查产物
+        shell: pwsh
+        run: Get-ChildItem dist | Select-Object Name, Length
+
+      - name: 发布 Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          $asset = (Get-ChildItem dist -Filter 'LanShare-*-portable.exe' | Select-Object -First 1).FullName
+          if (-not $asset) { Write-Error '没找到打包产物'; exit 1 }
+
+          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Release $env:TAG 已存在，替换附件并更新说明"
+            gh release upload $env:TAG $asset --repo $env:GITHUB_REPOSITORY --clobber
+            gh release edit $env:TAG --repo $env:GITHUB_REPOSITORY `
+              --title "局域网互传 $env:TAG" --notes-file RELEASE_NOTES.md
+          } else {
+            gh release create $env:TAG $asset --repo $env:GITHUB_REPOSITORY `
+              --title "局域网互传 $env:TAG" --notes-file RELEASE_NOTES.md
+          }
+          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY

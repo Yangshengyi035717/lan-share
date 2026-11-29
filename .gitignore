@@ -1,0 +1,15 @@
+# 依赖
+node_modules/
+
+# 运行数据
+upload/
+
+# 打包产物：只发布到 Releases，不入库
+dist/
+
+# 临时文件
+*.log
+tmp-check.js
+ui-*.png
+.DS_Store
+Thumbs.db

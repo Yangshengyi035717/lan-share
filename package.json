@@ -1,0 +1,51 @@
+{
+  "name": "lan-share-electron",
+  "version": "1.0.0",
+  "description": "局域网互传 - Electron 桌面版",
+  "main": "main.js",
+  "author": "LanShare",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable",
+    "dist:installer": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.lanshare.desktop",
+    "productName": "局域网互传",
+    "compression": "normal",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "server.js",
+      "index.html",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "LanShare-${version}-portable.${ext}"
+    },
+    "portable": {
+      "artifactName": "LanShare-${version}-portable.${ext}"
+    }
+  }
+}
