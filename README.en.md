@@ -8,12 +8,13 @@ A single-file Windows desktop app (Electron) for moving files and text between d
 
 ## Download
 
-Grab `LanShare-1.1.1-portable.exe` from [Releases](https://github.com/Yangshengyi035717/lan-share/releases) — the binary ships only as a release asset, never in the repo.
+Grab `LanShare-1.1.2-portable.exe` from [Releases](https://github.com/Yangshengyi035717/lan-share/releases) — the binary ships only as a release asset, never in the repo.
 
 ## Features
 
 - **Zero setup**: double-click the exe, the server starts on port 8080 automatically
 - **Startup animation**: a logo splash screen appears first, then fades out as the main window fades in once the server and window are ready
+- **3D skeuomorphic icons**: device avatars (laptop / phone / android / monitor / user), file types (image / video / audio / archive / PDF / document / sheet / slides / package / code) and the search, chat and folder icons are all glossy 3D artwork
 - **Chat-style UI**: green bubbles are yours, white ones are others', with avatars, device name and time; the search box filters both messages and files
 - **File transfer**: any type, multi-select; the green "＋" in the chat sends a file as a file message (download / open), while the Files tab is a shared file list
 - **Live sync**: SSE push — a message sent from another device appears instantly, no refresh; unread counts show up while you are on the Files tab
@@ -23,7 +24,7 @@ Grab `LanShare-1.1.1-portable.exe` from [Releases](https://github.com/Yangshengy
 
 ## Quick start
 
-1. Download `LanShare-1.1.1-portable.exe` (~106 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
+1. Download `LanShare-1.1.2-portable.exe` (~106 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
 2. Double-click it (portable, no install; on first run choose "More info → Run anyway" if SmartScreen warns about an unknown publisher)
 3. The window title bar and status line show your LAN address, e.g. `192.168.0.105:8080`
 4. On your phone, join the same WiFi and open that address in a browser
@@ -61,6 +62,7 @@ Grab `LanShare-1.1.1-portable.exe` from [Releases](https://github.com/Yangshengy
 lan-share-electron/
 ├── main.js            # Electron main process: splash, window, menu, single instance, port, storage dir
 ├── splash.html        # Startup animation (logo halo + spinning arc + progress bar)
+├── assets/icons/      # 3D skeuomorphic icons (device avatars, file types, UI icons)
 ├── server.js          # Express backend: upload/download/preview/delete/messages/SSE (also runs standalone)
 ├── index.html         # Front end: chat-style layout with Chat / Files tabs
 ├── test-api.js        # Backend API self-test

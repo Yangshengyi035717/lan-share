@@ -115,6 +115,9 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
   /* 首页 */
   app.get('/', (req, res) => res.sendFile(indexHtmlPath));
 
+  /* 静态资源（3D 图标、页面素材） */
+  app.use('/assets', express.static(path.join(__dirname, 'assets'), { maxAge: '7d' }));
+
   /* 服务信息：局域网地址、端口、存放目录 */
   app.get('/api/info', (req, res) => {
     const port = typeof getPort === 'function' ? getPort() : 0;
