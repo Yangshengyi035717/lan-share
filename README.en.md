@@ -2,17 +2,25 @@ English | [简体中文](README.md)
 
 # LAN Share
 
-A single-file Windows desktop app (Electron + Vue 3 + TypeScript + Element Plus) for moving files and text between devices on the same LAN. Double-click it on your PC, then open the shown address in a browser on your phone, tablet, or another computer. It can also preview common formats — Word, Excel, PowerPoint, PDF and more — right in the browser. No Node.js, no Python, no account required.
+A cross-platform desktop app (Windows / macOS / Linux, Electron + Vue 3 + TypeScript + Element Plus) for moving files and text between devices on the same LAN. Run it on your computer, then open the shown address in a browser on your phone, tablet, or another computer. It can also preview common formats — Word, Excel, PowerPoint, PDF and more — right in the browser. No Node.js, no Python, no account required.
 
 <img src="build/icon.png" width="96" alt="icon">
 
 ## Download
 
-Grab `LanShare-1.2.0-portable.exe` from [Releases](https://github.com/Yangshengyi035717/lan-share/releases) — the binary ships only as a release asset, never in the repo.
+Each GitHub Release ships all three platforms:
+
+| Platform | File | Notes |
+| --- | --- | --- |
+| Windows | `LanShare-1.2.1-portable.exe` | Portable, x64 |
+| macOS | `LanShare-1.2.1-mac-universal.dmg` | Universal for Intel and Apple Silicon (zip also provided) |
+| Linux | `LanShare-1.2.1-linux-x64.AppImage` | AppImage, x64 |
+
+Binaries are release assets only, never committed to the repo.
 
 ## Features
 
-- **Zero setup**: double-click the exe, the server starts on port 8080 automatically
+- **Zero setup**: launch the app and the server starts on port 8080 automatically; the same codebase runs on Windows / macOS / Linux
 - **Vue 3 + TypeScript + Element Plus**: the front end is built from Vue single-file components with Vite 7; inputs, dialogs, progress bars and toasts come from Element Plus, and Electron loads the built output directly
 - **In-browser preview**: images, video, audio, PDF; Word (.docx), Excel (.xlsx / .csv), PowerPoint (.pptx); Markdown, plain text, highlighted code and ZIP listings. Parsing happens locally in the browser — files never leave your LAN
 - **Startup animation**: a logo splash screen appears first, then fades out as the main window fades in once the server and window are ready
@@ -27,10 +35,26 @@ Grab `LanShare-1.2.0-portable.exe` from [Releases](https://github.com/Yangshengy
 
 ## Quick start
 
-1. Download `LanShare-1.2.0-portable.exe` (~110 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
+**Windows**
+
+1. Download `LanShare-1.2.1-portable.exe` (~110 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
 2. Double-click it (portable, no install; on first run choose "More info → Run anyway" if SmartScreen warns about an unknown publisher)
 3. The window title bar and status line show your LAN address, e.g. `192.168.0.105:8080`
 4. On your phone, join the same WiFi and open that address in a browser
+
+**macOS**
+
+1. Download `LanShare-1.2.1-mac-universal.dmg`, open it and drag "局域网互传" into Applications
+2. The app is unsigned; on first launch right-click it and choose Open, or run:
+   `xattr -cr "/Applications/局域网互传.app"`
+3. The window shows the LAN address; open it from your phone
+
+**Linux**
+
+1. Download `LanShare-1.2.1-linux-x64.AppImage`
+2. Make it executable and run:
+   `chmod +x LanShare-1.2.1-linux-x64.AppImage && ./LanShare-1.2.1-linux-x64.AppImage`
+3. If FUSE is missing, install `libfuse2` or run with `--appimage-extract-and-run`
 
 ## Usage
 
@@ -76,7 +100,7 @@ Very large files over the preview limit (text 1.5 MB, Office 60–80 MB, ZIP 150
 
 ## Where files and messages live
 
-- Files: the `upload` folder next to the exe in portable mode; if that location is read-only (e.g. placed under Program Files), it falls back to `%APPDATA%\LanShare\upload`
+- Files: the `upload` folder next to the exe in Windows portable mode; on macOS / Linux they are written under the user data directory (`~/Library/Application Support/局域网互传/upload` on macOS, `~/.config/局域网互传/upload` on Linux). If that location is read-only (e.g. under Program Files), it falls back to the user data directory
 - Messages: kept in memory, last 200 entries, cleared when the app restarts (pure LAN transfer, no history archive)
 
 ## Project layout
@@ -109,9 +133,14 @@ lan-share-electron/
 npm install                # install dependencies (first time)
 npm run build:renderer     # vue-tsc type check + Vite build into renderer/
 npm start                  # build, then run Electron
-npm run dist               # build the portable single-file exe → dist/
-npm run dist:installer     # build an NSIS installer
+npm run dist               # Windows portable exe (= dist:win)
+npm run dist:win           # Windows portable exe → dist/
+npm run dist:mac           # macOS universal dmg + zip (must run on macOS)
+npm run dist:linux         # Linux x64 AppImage (must run on Linux)
+npm run dist:installer     # Windows NSIS installer
 ```
+
+> Releases are built by a GitHub Actions matrix (`windows-latest` / `macos-latest` / `ubuntu-latest`) and published to one Release. macOS and Linux packages must be built on their own OS; Windows cannot cross-build them.
 
 Backend only, without the Electron shell:
 
@@ -149,15 +178,16 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR='https://npmmirror.com/mirrors/electron-bu
 **The phone can't open the address?**
 Make sure both devices are on the same WiFi, then check the Windows firewall — allow access on "Private networks" when the prompt appears, or add the program manually. If 8080 is occupied the app moves to 8081/8082…; use the port shown in the window title.
 
-**"Unknown publisher" warning?**
-The exe is unsigned, so SmartScreen warns once. Choose "More info → Run anyway".
+**"Unknown publisher" / cannot open?**
+
+The Windows exe and macOS app are unsigned. On Windows choose "More info → Run anyway" in SmartScreen. On macOS right-click the app and choose Open, or run `xattr -cr "/Applications/局域网互传.app"`. On Linux make the AppImage executable first with `chmod +x`.
 
 **Is it secure?**
 There is no authentication: anyone who can reach the address can upload or delete files. Use it on a trusted home or office LAN only, not on public WiFi.
 
 ## Tech stack
 
-Electron 45 (main process + Chromium renderer), Express 4 (upload / download / SSE), Vue 3 + TypeScript + Element Plus, Vite 7, docx-preview / SheetJS / pptx-preview / marked / DOMPurify / highlight.js / JSZip. No database, no external service.
+Electron 45 (main process + Chromium renderer), Express 4 (upload / download / SSE), Vue 3 + TypeScript + Element Plus, Vite 7, docx-preview / SheetJS / pptx-preview / marked / DOMPurify / highlight.js / JSZip. Packaging uses electron-builder: Windows portable, macOS universal dmg/zip, Linux x64 AppImage. No database, no external service.
 
 ## License
 

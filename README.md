@@ -2,17 +2,25 @@
 
 # 局域网互传 · LAN Share
 
-一款单文件 Windows 桌面应用（Electron + Vue 3 + TypeScript + Element Plus）：本机双击运行，同一局域网里的手机、平板、其他电脑用浏览器打开地址，就能互传文件、文字和链接，还能直接在浏览器里预览 Word、Excel、PPT、PDF 等常见文件。不需要装 Node、不需要装 Python、不需要登录任何账号。
+一款跨平台桌面应用（Windows / macOS / Linux，Electron + Vue 3 + TypeScript + Element Plus）：本机运行后，同一局域网里的手机、平板、其他电脑用浏览器打开地址，就能互传文件、文字和链接，还能直接在浏览器里预览 Word、Excel、PPT、PDF 等常见文件。不需要装 Node、不需要装 Python、不需要登录任何账号。
 
 <img src="build/icon.png" width="96" alt="icon">
 
 ## 下载
 
-从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.2.0-portable.exe`（exe 只作为发布附件提供，不入仓库）。
+GitHub Release 同时提供三个平台：
+
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows | `LanShare-1.2.1-portable.exe` | 免安装便携版，x64 |
+| macOS | `LanShare-1.2.1-mac-universal.dmg` | Intel / Apple 芯片通用（同时提供 zip） |
+| Linux | `LanShare-1.2.1-linux-x64.AppImage` | 免安装 AppImage，x64 |
+
+所有产物只作为 Release 附件提供，不入仓库。
 
 ## 特性
 
-- **零配置**：双击 exe 即用，服务自动起在本机 8080 端口
+- **零配置**：打开应用即用，服务自动起在本机 8080 端口；Windows / macOS / Linux 同一套代码
 - **Vue 3 + TypeScript + Element Plus**：前端用 Vue 单文件组件与 Vite 7 构建，输入框、弹窗、进度条、消息提示都来自 Element Plus；Electron 直接加载构建产物
 - **多格式在线预览**：图片、视频、音频、PDF；Word（.docx）、Excel（.xlsx / .csv）、PPT（.pptx）；Markdown、纯文本、代码高亮、ZIP 目录。纯前端解析，文件不经过第三方服务
 - **启动动画**：先出现带 logo 的启动画面，服务和窗口就绪后淡出、主界面淡入
@@ -27,10 +35,26 @@
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.2.0-portable.exe`（约 110 MB）
+**Windows**
+
+1. 从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.2.1-portable.exe`（约 110 MB）
 2. 双击运行（免安装；首次运行 SmartScreen 提示「未知发布者」时选「仍要运行」）
 3. 窗口标题栏与状态栏会显示本机局域网地址，例如 `192.168.0.105:8080`
 4. 手机连同一个 WiFi，浏览器输入这个地址即可
+
+**macOS**
+
+1. 下载 `LanShare-1.2.1-mac-universal.dmg`，打开后把「局域网互传」拖进 Applications
+2. 应用未签名，首次启动请右键点应用选「打开」；若提示已损坏，在终端执行：
+   `xattr -cr "/Applications/局域网互传.app"`
+3. 窗口顶部会显示局域网地址，手机浏览器打开即可
+
+**Linux**
+
+1. 下载 `LanShare-1.2.1-linux-x64.AppImage`
+2. 赋予执行权限并运行：
+   `chmod +x LanShare-1.2.1-linux-x64.AppImage && ./LanShare-1.2.1-linux-x64.AppImage`
+3. 若系统缺少 FUSE，可安装 `libfuse2`，或加 `--appimage-extract-and-run` 参数运行
 
 ## 使用说明
 
@@ -77,7 +101,7 @@
 
 ## 文件与消息存在哪
 
-- 文件：便携版在 exe 同级的 `upload` 文件夹；若该目录不可写（例如放进 Program Files），回退到 `%APPDATA%\局域网互传\upload`
+- 文件：Windows 便携版在 exe 同级的 `upload` 文件夹；macOS / Linux 会写入用户数据目录 `.../局域网互传/upload`（macOS 为 `~/Library/Application Support/`，Linux 为 `~/.config/`）。若目录不可写（例如放进 Program Files），回退到用户数据目录
 - 消息：内存中保留最近 200 条，重启程序后清空（纯局域网互传，不做历史归档）
 
 ## 目录结构
@@ -108,14 +132,17 @@ lan-share-electron/
 
 ```powershell
 npm install                # 首次安装依赖
-npm run dev                # 另开终端先跑 node server.js，再跑 Vite；浏览器打开 5173/app/ 调前端（/api 已代理到 8080）
+npm run dev                # 另开终端先跑 node server.js，再跑 Vite；浏览器打开 5173/app/ 调前端（/api、/assets 已代理到 8080）
 npm run build:renderer     # vue-tsc 类型检查 + Vite 构建到 renderer/
 npm start                  # 构建后跑 Electron
-npm run dist               # 打便携版单文件 exe → dist/
-npm run dist:installer     # 打 NSIS 安装包
+npm run dist               # 打 Windows 便携版 exe（= dist:win）
+npm run dist:win           # 打 Windows 便携版 exe → dist/
+npm run dist:mac           # 打 macOS universal dmg + zip（需在 macOS 上跑）
+npm run dist:linux         # 打 Linux x64 AppImage（需在 Linux 上跑）
+npm run dist:installer     # 打 Windows NSIS 安装包
 ```
 
-> 浏览器单独调前端时，Vite 没有配代理，接口请求仍指向同源；完整功能直接用 `npm start` 或打包版。
+> 三平台打包在 GitHub Actions 的矩阵里执行：`windows-latest` / `macos-latest` / `ubuntu-latest`，产物统一汇总到一个 Release。macOS 与 Linux 产物需要在对应系统上构建，不能从 Windows 交叉打包。
 
 单独起后端（不套 Electron 壳）：
 
@@ -153,15 +180,16 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR='https://npmmirror.com/mirrors/electron-bu
 **手机打不开地址？**
 先确认两台设备在同一个 WiFi；再检查 Windows 防火墙是否放行——首次运行弹出提示时选「允许访问」，或到防火墙里给该程序放行「专用网络」。若 8080 被占用，程序会自动改用 8081/8082…，以窗口标题栏显示的端口为准。
 
-**提示未知发布者？**
-exe 未做代码签名，SmartScreen 会拦一下，选「仍要运行」。
+**提示未知发布者 / 无法打开？**
+
+Windows exe 未做代码签名，SmartScreen 会拦一下，选「仍要运行」。macOS 版同样未签名：右键应用选「打开」，或执行 `xattr -cr "/Applications/局域网互传.app"`；Linux AppImage 记得先 `chmod +x`。
 
 **安全吗？**
 没有鉴权，任何能访问该地址的人都能传/删文件，只建议在家庭、办公室这类可信局域网使用；不要在公共 WiFi 上开着。
 
 ## 技术栈
 
-Electron 45（主进程 + Chromium 渲染）、Express 4（上传 / 下载 / SSE）、Vue 3 + TypeScript + Element Plus、Vite 7、docx-preview / SheetJS / pptx-preview / marked / DOMPurify / highlight.js / JSZip。无数据库、无外部服务依赖。
+Electron 45（主进程 + Chromium 渲染）、Express 4（上传 / 下载 / SSE）、Vue 3 + TypeScript + Element Plus、Vite 7、docx-preview / SheetJS / pptx-preview / marked / DOMPurify / highlight.js / JSZip。打包使用 electron-builder：Windows portable、macOS universal dmg/zip、Linux x64 AppImage。无数据库、无外部服务依赖。
 
 ## License
 

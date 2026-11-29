@@ -1,70 +1,89 @@
-## 局域网互传 v1.2.0
+## 局域网互传 v1.2.1
 
-Windows 便携版单文件 exe，双击即用。同一 WiFi 下的手机、平板、其他电脑用浏览器打开窗口里显示的地址，就能像聊天一样互传文件、文字和链接；现在还能直接在浏览器里预览 Word、Excel、PPT、PDF 等常见文件。
+本版本开始同时发布 **Windows / macOS / Linux** 三个平台产物，同一 WiFi 下的手机、平板、其他电脑用浏览器打开窗口里显示的地址，就能像聊天一样互传文件、文字和链接，并在线预览 Word、Excel、PPT、PDF 等常见文件。
+
+### 下载
+
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows | `LanShare-1.2.1-portable.exe` | 免安装便携版，x64 |
+| macOS | `LanShare-1.2.1-mac-universal.dmg` | Intel / Apple 芯片通用；另附 zip |
+| Linux | `LanShare-1.2.1-linux-x64.AppImage` | 免安装 AppImage，x64 |
 
 ### 本次更新
 
-- **前端重构为 Vue 3 + TypeScript + Element Plus**
-  - 使用 Vue 单文件组件拆分顶栏、聊天、消息气泡、文件页签和预览弹窗
-  - 输入框、按钮、弹窗、进度条、消息提示统一换成 Element Plus 组件
-  - Vite 7 构建，TypeScript 严格模式类型检查；Electron 直接加载构建产物
-  - 原有 IM 布局、绿白气泡、文件 / 文字两个入口、SSE 实时刷新、启动动画、3D 拟物图标全部保留
-- **新增在线预览**
-  - 图片、视频、音频：原生查看器 / 播放器，图片可点击放大
-  - PDF：浏览器内置 PDF 查看器，支持翻页和缩放
-  - Word（.docx）：docx-preview 按页排版渲染
-  - Excel（.xlsx / .xls / .csv）：SheetJS 解析成表格，多工作表可切换
-  - PPT（.pptx）：pptx-preview 渲染；不兼容的版式自动降级成逐页文字大纲
-  - Markdown：渲染标题、列表、表格和代码块，DOMPurify 清洗
-  - 代码：highlight.js 语法高亮
-  - 文本 / JSON / 配置文件：等宽字体展示
-  - ZIP：列出压缩包内文件目录
-  - 旧版 .doc / .xls / .ppt 和 rar / 7z 提示下载后用本地软件打开
-- **文件页签升级**：每个文件都有「预览 / 下载 / 删除」，预览直接读局域网数据，不产生额外下载
-- **新增夜间模式开关**：页签右侧月亮 / 太阳按钮一键切换日间 / 夜间主题，偏好保存在本地；首次打开仍跟随系统深浅色，启动画面也会同步
-- 修复表格预览表头样式冲突、PPT 兼容模式高度与背景、Excel 多行表头错位等问题
+- **Release 改为三平台矩阵构建**：GitHub Actions 在 `windows-latest`、`macos-latest`、`ubuntu-latest` 上分别打包，再汇总到同一个 Release
+- **macOS 版本**：electron-builder 生成 universal dmg + zip，Intel 与 Apple Silicon 通用
+- **Linux 版本**：生成 x64 AppImage，赋执行权限后直接运行
+- **Windows 版本**：继续提供单文件便携版 exe，行为与 v1.2.0 一致
+- 功能与 v1.2.0 保持一致：Vue 3 + TypeScript + Element Plus 界面、文件 / 文字两个入口、SSE 实时刷新、多格式在线预览、3D 拟物图标、启动动画、夜间模式开关
 
 ### 使用
 
-1. 下载本页附件 `LanShare-1.2.0-portable.exe`（约 110 MB）
-2. 双击运行，先看到启动动画，随后进入聊天界面；窗口标题与顶部会显示本机局域网地址，例如 `192.168.0.105:8080`
-3. 手机连同一 WiFi，浏览器输入该地址即可
-4. 文件页签点「预览」看文件内容，点「下载」保存原文件
+**Windows**：下载 exe，双击运行；首次 SmartScreen 提示「未知发布者」时选「仍要运行」。
 
-> exe 未做代码签名，首次运行 SmartScreen 提示「未知发布者」时选「仍要运行」。
+**macOS**：下载 dmg，把「局域网互传」拖进 Applications。应用未签名，首次启动请右键点应用选「打开」；若提示已损坏，执行：
+
+```bash
+xattr -cr "/Applications/局域网互传.app"
+```
+
+**Linux**：下载 AppImage，赋权后运行：
+
+```bash
+chmod +x LanShare-1.2.1-linux-x64.AppImage
+./LanShare-1.2.1-linux-x64.AppImage
+```
+
+若缺少 FUSE，可安装 `libfuse2`，或加 `--appimage-extract-and-run` 运行。
+
+启动后窗口标题与顶部会显示本机局域网地址，例如 `192.168.0.105:8080`；手机连同一 WiFi，浏览器输入该地址即可。
+
 > 程序无鉴权，任何能访问该地址的人都能传 / 删文件，只建议在可信的家庭、办公室局域网使用。
 
 ### 说明
 
-- 上传的文件存在 exe 同级的 `upload` 文件夹
+- Windows 便携版文件存在 exe 同级的 `upload`；macOS / Linux 写入用户数据目录
 - 文字与文件消息在内存中保留最近 200 条，重启后清空
 - 文件消息只是「引用」共享文件，删掉文件后旧消息里的下载链接会失效
 - 预览通过局域网从运行程序的电脑读取，文件不经过任何第三方服务
 
 ### English
 
-Portable single-file Windows build. Run it, then open the address shown in the window from any phone, tablet or computer on the same WiFi. Common files can now be previewed directly in the browser.
+Starting with v1.2.1, releases ship **Windows, macOS and Linux** builds. Run the app, then open the address shown in the window from any phone, tablet or computer on the same WiFi to transfer files, text and links, and preview common formats in the browser.
 
-**What's new in v1.2.0**
+**Downloads**
 
-- **Front end rebuilt with Vue 3 + TypeScript + Element Plus**
-  - Vue single-file components for the header, chat, message bubbles, files tab and preview dialog
-  - Inputs, buttons, dialogs, progress bars and toasts now use Element Plus
-  - Built with Vite 7 and strict TypeScript checks; Electron loads the built output directly
-  - The IM layout, green/white bubbles, separate file and text entries, SSE live updates, startup animation and 3D icons are all preserved
-- **In-browser preview**
-  - Images, video and audio: native viewer / player, images zoom on click
-  - PDF: browser built-in viewer with paging and zoom
-  - Word (.docx): paginated layout with docx-preview
-  - Excel (.xlsx / .xls / .csv): parsed by SheetJS, switchable sheets
-  - PowerPoint (.pptx): rendered by pptx-preview; unsupported layouts fall back to a per-slide text outline
-  - Markdown: headings, lists, tables and code blocks, sanitized with DOMPurify
-  - Code: highlight.js syntax highlighting
-  - Text / JSON / config: monospace view
-  - ZIP: file listing inside the archive
-  - Legacy .doc / .xls / .ppt and rar / 7z prompt you to download and open locally
-- **Files tab upgrade**: every file has Preview / Download / Delete; preview streams over the LAN instead of downloading a copy
-- **Dark mode switch**: a moon / sun button beside the tabs flips between light and dark instantly, remembers the choice locally, and the startup screen follows it too
-- Fixed sticky/stacked table headers, PPT fallback height and background, and Excel header alignment
+| Platform | File | Notes |
+| --- | --- | --- |
+| Windows | `LanShare-1.2.1-portable.exe` | Portable, x64 |
+| macOS | `LanShare-1.2.1-mac-universal.dmg` | Universal for Intel and Apple Silicon; zip also attached |
+| Linux | `LanShare-1.2.1-linux-x64.AppImage` | AppImage, x64 |
 
-Unsigned binary: on SmartScreen choose "More info → Run anyway". No authentication — use it only on a trusted LAN. Messages are kept in memory (last 200) and cleared on restart. Preview streams over the LAN from the host PC; files never pass through a third-party service.
+**What's new in v1.2.1**
+
+- **Three-platform release matrix**: GitHub Actions builds on `windows-latest`, `macos-latest` and `ubuntu-latest`, then publishes all assets to one Release
+- **macOS build**: electron-builder produces a universal dmg + zip for both Intel and Apple Silicon
+- **Linux build**: x64 AppImage, ready to run after `chmod +x`
+- **Windows build**: the same portable single-file exe as before
+- Feature parity with v1.2.0: Vue 3 + TypeScript + Element Plus UI, separate file and text entries, SSE live updates, multi-format preview, 3D icons, startup animation and dark mode switch
+
+**How to run**
+
+- **Windows**: download the exe and double-click it; choose "More info → Run anyway" if SmartScreen warns.
+- **macOS**: open the dmg and drag the app into Applications. It is unsigned; on first launch right-click and choose Open, or run:
+  `xattr -cr "/Applications/局域网互传.app"`
+- **Linux**:
+  `chmod +x LanShare-1.2.1-linux-x64.AppImage && ./LanShare-1.2.1-linux-x64.AppImage`
+  If FUSE is missing, install `libfuse2` or run with `--appimage-extract-and-run`.
+
+The window shows the LAN address, e.g. `192.168.0.105:8080`. Open it from any device on the same WiFi.
+
+> No authentication: anyone who can reach the address can upload or delete files. Use it only on a trusted LAN.
+
+**Notes**
+
+- Windows portable stores files in `upload` next to the exe; macOS / Linux use the user data directory
+- Messages are kept in memory (last 200) and cleared on restart
+- File messages reference shared files; deleting the file breaks old download links
+- Preview streams over the LAN from the host PC; files never pass through a third-party service

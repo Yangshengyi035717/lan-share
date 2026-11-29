@@ -7,18 +7,39 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '要发布的 tag（例如 v1.0.0），必须已经存在'
+        description: '要发布的 tag（例如 v1.2.1），必须已经存在'
         required: true
 
 permissions:
   contents: write
 
 jobs:
-  build-and-release:
-    runs-on: windows-latest
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows-x64
+            os: windows-latest
+            command: npm run dist:win
+          - name: macos-universal
+            os: macos-latest
+            command: npm run dist:mac
+          - name: linux-x64
+            os: ubuntu-latest
+            command: npm run dist:linux
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      # 没有签名证书时不要让 electron-builder 去找钥匙串里的身份
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: 安装 Node
         uses: actions/setup-node@v4
@@ -27,43 +48,69 @@ jobs:
           cache: npm
 
       - name: 校验 tag 与 package.json 版本一致
-        shell: pwsh
-        env:
-          TAG: ${{ inputs.tag || github.ref_name }}
-        run: |
-          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ("v$version" -ne $env:TAG) {
-            Write-Error "tag $env:TAG 与 package.json 版本 v$version 不一致"
-            exit 1
-          }
+        run: node -e "const p=require('./package.json'); if ('v'+p.version !== process.env.TAG) { console.error('tag '+process.env.TAG+' 与 package.json 版本 v'+p.version+' 不一致'); process.exit(1) }"
 
       - name: 安装依赖
         run: npm ci
 
-      - name: 打包便携版 exe
-        run: npm run dist
+      - name: 打包 ${{ matrix.name }}
+        run: ${{ matrix.command }}
 
       - name: 检查产物
-        shell: pwsh
-        run: Get-ChildItem dist | Select-Object Name, Length
+        run: node -e "const fs=require('fs'); for (const f of fs.readdirSync('dist')) if (f.startsWith('LanShare-')) console.log(f, fs.statSync('dist/'+f).size)"
 
-      - name: 发布 Release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/LanShare-*.exe
+            dist/LanShare-*.dmg
+            dist/LanShare-*.zip
+            dist/LanShare-*.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Publish Release
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: 下载全部构建产物
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: 发布或更新 Release
         run: |
-          $asset = (Get-ChildItem dist -Filter 'LanShare-*-portable.exe' | Select-Object -First 1).FullName
-          if (-not $asset) { Write-Error '没找到打包产物'; exit 1 }
+          set -euo pipefail
+          mapfile -t assets < <(
+            find release-assets -maxdepth 2 -type f \
+              \( -name '*.exe' -o -name '*.dmg' -o -name '*.zip' -o -name '*.AppImage' \) \
+              -print | sort
+          )
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo '没有找到可发布的产物'
+            exit 1
+          fi
+          printf '发布附件：\n'
+          printf '  %s\n' "${assets[@]}"
 
-          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
-          if ($LASTEXITCODE -eq 0) {
-            Write-Host "Release $env:TAG 已存在，替换附件并更新说明"
-            gh release upload $env:TAG $asset --repo $env:GITHUB_REPOSITORY --clobber
-            gh release edit $env:TAG --repo $env:GITHUB_REPOSITORY `
-              --title "局域网互传 $env:TAG" --notes-file RELEASE_NOTES.md
-          } else {
-            gh release create $env:TAG $asset --repo $env:GITHUB_REPOSITORY `
-              --title "局域网互传 $env:TAG" --notes-file RELEASE_NOTES.md
-          }
-          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，替换附件并更新说明"
+            gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "局域网互传 $TAG" --notes-file RELEASE_NOTES.md
+          else
+            gh release create "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" \
+              --title "局域网互传 $TAG" --notes-file RELEASE_NOTES.md
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY"

@@ -1,6 +1,6 @@
 {
   "name": "lan-share-electron",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "局域网互传 - Electron 桌面版（Vue 3 + TypeScript + Element Plus）",
   "main": "main.js",
   "author": "LanShare",
@@ -10,7 +10,10 @@
     "build:renderer": "vue-tsc --noEmit && vite build",
     "start": "npm run build:renderer && electron .",
     "start:built": "electron .",
-    "dist": "npm run build:renderer && electron-builder --win portable",
+    "dist": "npm run dist:win",
+    "dist:win": "npm run build:renderer && electron-builder --win portable",
+    "dist:mac": "npm run build:renderer && electron-builder --mac --universal",
+    "dist:linux": "npm run build:renderer && electron-builder --linux --x64",
     "dist:installer": "npm run build:renderer && electron-builder --win nsis",
     "test:api": "node test-api.js"
   },
@@ -67,6 +70,26 @@
     },
     "portable": {
       "artifactName": "LanShare-${version}-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "artifactName": "LanShare-${version}-mac-universal.${ext}",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility",
+      "icon": "build/icon.png",
+      "artifactName": "LanShare-${version}-linux-x64.${ext}"
     }
   }
 }
