@@ -80,6 +80,7 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
   const messages = [];          // 消息流（文字 / 文件卡片），内存保留最近 200 条
   const MAX_MESSAGES = 200;
   let msgSeq = 0;
+  const rendererDir = path.dirname(indexHtmlPath);
 
   /* 文件来源等元信息，落盘在 .meta.json，重启后头像/来源不丢 */
   const META_FILE = '.meta.json';
@@ -115,8 +116,14 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
   /* 首页 */
   app.get('/', (req, res) => res.sendFile(indexHtmlPath));
 
+  /* Vue 构建产物（JS / CSS / 字体） */
+  app.use('/app', express.static(rendererDir, { maxAge: '1h', index: false }));
+
   /* 静态资源（3D 图标、页面素材） */
   app.use('/assets', express.static(path.join(__dirname, 'assets'), { maxAge: '7d' }));
+
+  /* 浏览器图标 */
+  app.get('/favicon.ico', (req, res) => res.sendFile(path.join(__dirname, 'assets', 'icons', 'app.png')));
 
   /* 服务信息：局域网地址、端口、存放目录 */
   app.get('/api/info', (req, res) => {
@@ -189,7 +196,11 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
   }
 
   app.get('/api/download', (req, res) => serveFile(req, res, true));
-  app.get('/api/preview', (req, res) => serveFile(req, res, false));
+  app.get('/api/preview', (req, res) => {
+    res.setHeader('Content-Disposition', "inline; filename*=UTF-8''" + encodeURIComponent(String(req.query.name || 'file')));
+    res.setHeader('Cache-Control', 'no-cache');
+    serveFile(req, res, false);
+  });
 
   /* 删除 */
   app.delete('/api/file', (req, res) => {
@@ -318,7 +329,7 @@ module.exports = { start, createApp, getLanIPs, listFiles };
 if (require.main === module) {
   const dir = path.join(__dirname, 'upload');
   const port = Number(process.env.PORT) || 8080;
-  start(dir, path.join(__dirname, 'index.html'), port)
+  start(dir, path.join(__dirname, 'renderer', 'index.html'), port)
     .then(info => {
       console.log('本机访问：http://127.0.0.1:' + info.port);
       for (const ip of info.ips) console.log('局域网：  http://' + ip + ':' + info.port);

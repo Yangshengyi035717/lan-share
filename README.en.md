@@ -2,21 +2,23 @@ English | [简体中文](README.md)
 
 # LAN Share
 
-A single-file Windows desktop app (Electron) for moving files and text between devices on the same LAN. Double-click it on your PC, then open the shown address in a browser on your phone, tablet, or another computer. No Node.js, no Python, no account required.
+A single-file Windows desktop app (Electron + Vue 3 + TypeScript + Element Plus) for moving files and text between devices on the same LAN. Double-click it on your PC, then open the shown address in a browser on your phone, tablet, or another computer. It can also preview common formats — Word, Excel, PowerPoint, PDF and more — right in the browser. No Node.js, no Python, no account required.
 
 <img src="build/icon.png" width="96" alt="icon">
 
 ## Download
 
-Grab `LanShare-1.1.2-portable.exe` from [Releases](https://github.com/Yangshengyi035717/lan-share/releases) — the binary ships only as a release asset, never in the repo.
+Grab `LanShare-1.2.0-portable.exe` from [Releases](https://github.com/Yangshengyi035717/lan-share/releases) — the binary ships only as a release asset, never in the repo.
 
 ## Features
 
 - **Zero setup**: double-click the exe, the server starts on port 8080 automatically
+- **Vue 3 + TypeScript + Element Plus**: the front end is built from Vue single-file components with Vite 7; inputs, dialogs, progress bars and toasts come from Element Plus, and Electron loads the built output directly
+- **In-browser preview**: images, video, audio, PDF; Word (.docx), Excel (.xlsx / .csv), PowerPoint (.pptx); Markdown, plain text, highlighted code and ZIP listings. Parsing happens locally in the browser — files never leave your LAN
 - **Startup animation**: a logo splash screen appears first, then fades out as the main window fades in once the server and window are ready
 - **3D skeuomorphic icons**: device avatars (laptop / phone / android / monitor / user), file types (image / video / audio / archive / PDF / document / sheet / slides / package / code) and the search, chat and folder icons are all glossy 3D artwork
 - **Chat-style UI**: green bubbles are yours, white ones are others', with avatars, device name and time; the search box filters both messages and files
-- **File transfer**: any type, multi-select; the green "＋" in the chat sends a file as a file message (download / open), while the Files tab is a shared file list
+- **File transfer**: any type, multi-select; the green "＋" in the chat sends a file as a file message (preview / download), while the Files tab is a shared file list
 - **Live sync**: SSE push — a message sent from another device appears instantly, no refresh; unread counts show up while you are on the Files tab
 - **Text / links**: `Enter` sends, `Shift+Enter` for a newline, URLs become clickable, every message has one-click copy
 - **Cross-device**: phones, tablets and other computers on the same WiFi connect straight from the browser
@@ -24,7 +26,7 @@ Grab `LanShare-1.1.2-portable.exe` from [Releases](https://github.com/Yangshengy
 
 ## Quick start
 
-1. Download `LanShare-1.1.2-portable.exe` (~106 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
+1. Download `LanShare-1.2.0-portable.exe` (~110 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
 2. Double-click it (portable, no install; on first run choose "More info → Run anyway" if SmartScreen warns about an unknown publisher)
 3. The window title bar and status line show your LAN address, e.g. `192.168.0.105:8080`
 4. On your phone, join the same WiFi and open that address in a browser
@@ -41,10 +43,30 @@ Grab `LanShare-1.1.2-portable.exe` from [Releases](https://github.com/Yangshengy
 
 **📁 Files tab**
 
-- Shared file list: name, size, which device uploaded it, and when; actions are Open, Download and Delete
+- Shared file list: name, size, which device uploaded it, and when; each row carries a 3D file-type icon
+- Every file supports Preview, Download and Delete; preview reads the file over the LAN instead of downloading it first
 - Click the dashed area or drop files to upload (uploads here only enter the library, no chat message)
-- "Open" appears only for previewable types (image / video / audio / PDF / TXT / MD); everything else uses "Download"
 - Deletion asks for confirmation and refreshes the list on every connected device
+
+**👀 Preview**
+
+The preview dialog picks a renderer based on the file type:
+
+| Type | Formats | Renderer |
+| --- | --- | --- |
+| Image | png / jpg / gif / webp / svg / bmp / avif | Native image, click to zoom |
+| Video / audio | mp4 / webm / mov / mp3 / wav / m4a / flac etc. | Native player |
+| PDF | pdf | Browser built-in PDF viewer |
+| Word | docx | docx-preview layout rendering |
+| Excel | xlsx / xls / csv | SheetJS parsing with sheet switching |
+| PowerPoint | pptx | pptx-preview; unsupported layouts fall back to a per-slide text outline |
+| Text | txt / log / json / xml / yaml / config | Monospace view |
+| Markdown | md / markdown | Headings, lists, tables and code blocks, sanitized with DOMPurify |
+| Code | js / ts / py / go / java / sql / html / css etc. | highlight.js syntax highlighting |
+| Archive | zip | File listing inside the archive |
+| Legacy Office | doc / xls / ppt | Download and open with Office / WPS |
+
+Very large files over the preview limit (text 1.5 MB, Office 60–80 MB, ZIP 150 MB) prompt you to download instead, so the browser tab does not run out of memory.
 
 **Menu / header**
 
@@ -64,7 +86,15 @@ lan-share-electron/
 ├── splash.html        # Startup animation (logo halo + spinning arc + progress bar)
 ├── assets/icons/      # 3D skeuomorphic icons (device avatars, file types, UI icons)
 ├── server.js          # Express backend: upload/download/preview/delete/messages/SSE (also runs standalone)
-├── index.html         # Front end: chat-style layout with Chat / Files tabs
+├── index.html         # Vite entry + first-frame boot mask
+├── vite.config.ts     # Vite build config (outputs to renderer/)
+├── src/               # Vue 3 + TypeScript front-end source
+│   ├── App.vue        # State hub: SSE, unread count, search, preview
+│   ├── components/    # Header, chat, message bubble, files tab, preview dialog
+│   ├── preview/       # Format detection and highlight registration
+│   ├── styles/        # Chat-app look + preview styles
+│   └── main.ts        # Mounts Element Plus / dark mode / device name
+├── renderer/          # Vite build output (gitignored, generated while packaging)
 ├── test-api.js        # Backend API self-test
 ├── ui-test.js         # UI end-to-end test over the DevTools protocol
 ├── ui-shot.js         # Optional: seed demo data and capture desktop/mobile screenshots
@@ -76,7 +106,8 @@ lan-share-electron/
 
 ```powershell
 npm install                # install dependencies (first time)
-npm start                  # run Electron in dev mode
+npm run build:renderer     # vue-tsc type check + Vite build into renderer/
+npm start                  # build, then run Electron
 npm run dist               # build the portable single-file exe → dist/
 npm run dist:installer     # build an NSIS installer
 ```
@@ -84,6 +115,7 @@ npm run dist:installer     # build an NSIS installer
 Backend only, without the Electron shell:
 
 ```powershell
+npm run build:renderer     # generate renderer/ once
 node server.js             # defaults to 8080, falls back if taken
 node test-api.js           # run the API self-test in another terminal
 ```
@@ -104,7 +136,7 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR='https://npmmirror.com/mirrors/electron-bu
 | GET | `/api/files` | File list |
 | POST | `/api/upload?name=xxx&from=device` | Streamed upload (writes `.part`, then renames; `from` optional) |
 | GET | `/api/download?name=xxx` | Download (`Content-Disposition: attachment`) |
-| GET | `/api/preview?name=xxx` | Inline preview |
+| GET | `/api/preview?name=xxx` | Inline preview (Range supported for native media/PDF viewers) |
 | DELETE | `/api/file?name=xxx` | Delete a file |
 | GET | `/api/messages` | Message history (last 200) |
 | POST | `/api/messages` | Text `{ text, from }` or file message `{ type: "file", name, from }` |
@@ -124,7 +156,7 @@ There is no authentication: anyone who can reach the address can upload or delet
 
 ## Tech stack
 
-Electron 45 (main process + Chromium renderer), Express 4, Server-Sent Events, plain HTML/CSS/JS. No database, no external service.
+Electron 45 (main process + Chromium renderer), Express 4 (upload / download / SSE), Vue 3 + TypeScript + Element Plus, Vite 7, docx-preview / SheetJS / pptx-preview / marked / DOMPurify / highlight.js / JSZip. No database, no external service.
 
 ## License
 

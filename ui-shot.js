@@ -85,6 +85,10 @@ async function main() {
   })()`);
   await sleep(1200);
 
+  /* 确保从聊天页开始截图（上一次操作可能停在文件页） */
+  await evalJS(ws, `document.querySelector('.tab[data-tab="text"]').click(); 'ok'`);
+  await sleep(300);
+
   /* 桌面视图 */
   await send(ws, 'Emulation.setDeviceMetricsOverride', { width: 1180, height: 800, deviceScaleFactor: 1, mobile: false });
   await sleep(500);
@@ -95,7 +99,8 @@ async function main() {
   await sleep(500);
   await shot(ws, path.join(__dirname, 'ui-chat-mobile.png'));
 
-  /* 文件页签 */
+  /* 文件页签（桌面宽度，避免只剩手机布局） */
+  await send(ws, 'Emulation.setDeviceMetricsOverride', { width: 1180, height: 800, deviceScaleFactor: 1, mobile: false });
   await evalJS(ws, `document.querySelector('.tab[data-tab="files"]').click(); 'ok'`);
   await sleep(400);
   await shot(ws, path.join(__dirname, 'ui-files.png'));

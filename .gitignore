@@ -6,10 +6,14 @@ upload/
 
 # 打包产物：只发布到 Releases，不入库
 dist/
+renderer/
+*.tsbuildinfo
 
 # 临时文件
 *.log
-tmp-check.js
+tmp-*.js
+preview-samples/
+ui-preview-test.js
 ui-*.png
 .DS_Store
 Thumbs.db

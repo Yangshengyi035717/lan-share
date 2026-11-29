@@ -229,7 +229,7 @@ async function boot() {
   bootStartedAt = Date.now();
   createSplash();
   const uploadDir = resolveUploadDir();
-  session = await start(uploadDir, path.join(__dirname, 'index.html'), 8080);
+  session = await start(uploadDir, path.join(__dirname, 'renderer', 'index.html'), 8080);
   createWindow();
   buildMenu();
 

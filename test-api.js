@@ -25,7 +25,10 @@ async function main() {
   console.log('download  :', dl.status, JSON.stringify((await dl.text()).trim()));
 
   const pv = await fetch(B + '/api/preview?name=' + encodeURIComponent(FILE));
-  console.log('preview   :', pv.status, pv.headers.get('content-type'));
+  console.log('preview   :', pv.status, pv.headers.get('content-type'), pv.headers.get('content-disposition'));
+
+  const range = await fetch(B + '/api/preview?name=' + encodeURIComponent(FILE), { headers: { Range: 'bytes=0-4' } });
+  console.log('range     :', range.status, range.headers.get('content-range'), JSON.stringify((await range.text()).trim()), '（206 表示支持拖动播放/翻页）');
 
   /* ---------- 文字消息 ---------- */
   const p1 = await fetch(B + '/api/messages', {

@@ -105,10 +105,11 @@ async function main() {
   check('切回聊天页签', paneBack.text === 'flex' && paneBack.files === 'none', JSON.stringify(paneBack));
 
   /* 3. 界面发送文本 */
-  await evalJS(ws, `(() => {
+  await evalJS(ws, `(async () => {
       const ta = document.getElementById('msg');
       ta.value = '本机发送的测试消息 https://example.com/x';
       ta.dispatchEvent(new Event('input'));
+      await new Promise(r => setTimeout(r, 120));
       document.getElementById('send').click();
       return 'ok';
     })()`);
@@ -179,14 +180,16 @@ async function main() {
   check('切回后清除角标', badgeAfter.show === false && badgeAfter.count === 4, JSON.stringify(badgeAfter));
 
   /* 7. 搜索过滤 */
-  const search = await evalJS(ws, `(() => {
+  const search = await evalJS(ws, `(async () => {
       const q = document.getElementById('q');
       q.value = 'ui-check';
       q.dispatchEvent(new Event('input'));
+      await new Promise(r => setTimeout(r, 220));
       const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.style.display !== 'none');
       const r = { msgs: vis('.msg').length, files: vis('.file').length };
       q.value = '';
       q.dispatchEvent(new Event('input'));
+      await new Promise(r => setTimeout(r, 220));
       return r;
     })()`);
   check('搜索过滤消息与文件', search.msgs === 1 && search.files === 1, JSON.stringify(search));
