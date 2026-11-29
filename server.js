@@ -39,7 +39,7 @@ function getLanIPs() {
   return (real.length ? real : list).map(x => x.ip);
 }
 
-function listFiles(uploadDir) {
+function listFiles(uploadDir, meta) {
   let names = [];
   try {
     names = fs.readdirSync(uploadDir);
@@ -49,10 +49,16 @@ function listFiles(uploadDir) {
   const list = [];
   for (const name of names) {
     if (name.endsWith(PART_SUFFIX)) continue;
+    if (name.startsWith('.')) continue;   // .meta.json 之类的内部文件
     try {
       const stat = fs.statSync(path.join(uploadDir, name));
       if (!stat.isFile()) continue;
-      list.push({ name, size: stat.size, mtime: stat.mtimeMs });
+      list.push({
+        name,
+        size: stat.size,
+        mtime: stat.mtimeMs,
+        from: (meta && meta[name] && meta[name].from) || ''
+      });
     } catch (e) {
       /* 忽略读取失败的文件 */
     }
@@ -71,9 +77,23 @@ function safeNameOf(raw) {
 function createApp({ uploadDir, indexHtmlPath, getPort }) {
   const app = express();
   const clients = new Set();
-  const messages = [];          // 文字 / 链接消息（内存保留最近 200 条）
+  const messages = [];          // 消息流（文字 / 文件卡片），内存保留最近 200 条
   const MAX_MESSAGES = 200;
   let msgSeq = 0;
+
+  /* 文件来源等元信息，落盘在 .meta.json，重启后头像/来源不丢 */
+  const META_FILE = '.meta.json';
+  let meta = {};
+  try {
+    meta = JSON.parse(fs.readFileSync(path.join(uploadDir, META_FILE), 'utf8')) || {};
+  } catch (e) {
+    meta = {};
+  }
+  function saveMeta() {
+    try {
+      fs.writeFileSync(path.join(uploadDir, META_FILE), JSON.stringify(meta));
+    } catch (e) { /* 元信息写失败不影响传输 */ }
+  }
 
   app.disable('x-powered-by');
 
@@ -89,7 +109,7 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
   }
 
   function pushFileList() {
-    broadcast({ type: 'files', files: listFiles(uploadDir) });
+    broadcast({ type: 'files', files: listFiles(uploadDir, meta) });
   }
 
   /* 首页 */
@@ -107,12 +127,13 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
     });
   });
 
-  app.get('/api/files', (req, res) => res.json(listFiles(uploadDir)));
+  app.get('/api/files', (req, res) => res.json(listFiles(uploadDir, meta)));
 
   /* 上传：流式写入，先写 .part 再改名，避免出现半截文件 */
   app.post('/api/upload', (req, res) => {
     const name = safeNameOf(req.query.name);
     if (!name) return res.status(400).json({ ok: false, error: '文件名不合法' });
+    const from = String(req.query.from || '').slice(0, 40);
 
     const finalPath = path.join(uploadDir, name);
     const partPath = finalPath + PART_SUFFIX;
@@ -137,6 +158,8 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
         if (fs.existsSync(finalPath)) fs.unlinkSync(finalPath); // Windows 覆盖需先删
         fs.renameSync(partPath, finalPath);
         const size = fs.statSync(finalPath).size;
+        meta[name] = { from, at: Date.now() };
+        saveMeta();
         pushFileList();
         res.json({ ok: true, name, size });
       } catch (e) {
@@ -150,7 +173,7 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
   /* 下载 / 预览 */
   function serveFile(req, res, asAttachment) {
     const name = safeNameOf(req.query.name);
-    if (!name) return res.status(400).send('文件名不合法');
+    if (!name || name.startsWith('.')) return res.status(400).send('文件名不合法');
     const filePath = path.join(uploadDir, name);
     if (!fs.existsSync(filePath)) return res.status(404).send('文件不存在');
     if (asAttachment) {
@@ -172,6 +195,8 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
     const filePath = path.join(uploadDir, name);
     try {
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      delete meta[name];
+      saveMeta();
     } catch (e) {
       return res.status(500).json({ ok: false, error: '删除失败：' + e.message });
     }
@@ -179,16 +204,37 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
     res.json({ ok: true });
   });
 
-  /* 文字 / 链接：消息流 */
+  /* 消息流：文字 / 文件卡片 */
   app.get('/api/messages', (req, res) => res.json({ messages }));
 
   app.post('/api/messages', express.json({ limit: '1mb' }), (req, res) => {
-    const text = String((req.body && req.body.text) || '').replace(/\r\n/g, '\n').trim();
-    if (!text) return res.status(400).json({ ok: false, error: '内容为空' });
-    if (text.length > 5000) return res.status(400).json({ ok: false, error: '单条最多 5000 字' });
+    const body = req.body || {};
+    const from = String(body.from || '设备').slice(0, 40);
+    const kind = body.type === 'file' ? 'file' : 'text';
 
-    const from = String((req.body && req.body.from) || '设备').slice(0, 40);
-    const message = { id: ++msgSeq, text, from, time: Date.now() };
+    let message;
+
+    if (kind === 'file') {
+      const name = safeNameOf(body.name);
+      if (!name || name.startsWith('.')) return res.status(400).json({ ok: false, error: '文件名不合法' });
+      const filePath = path.join(uploadDir, name);
+      if (!fs.existsSync(filePath)) return res.status(404).json({ ok: false, error: '文件不存在，请先上传' });
+      const size = fs.statSync(filePath).size;
+      message = {
+        id: ++msgSeq,
+        type: 'file',
+        text: name,
+        file: { name, size },
+        from,
+        time: Date.now()
+      };
+    } else {
+      const text = String(body.text || '').replace(/\r\n/g, '\n').trim();
+      if (!text) return res.status(400).json({ ok: false, error: '内容为空' });
+      if (text.length > 5000) return res.status(400).json({ ok: false, error: '单条最多 5000 字' });
+      message = { id: ++msgSeq, type: 'text', text, from, time: Date.now() };
+    }
+
     messages.push(message);
     if (messages.length > MAX_MESSAGES) messages.shift();
 
@@ -211,7 +257,7 @@ function createApp({ uploadDir, indexHtmlPath, getPort }) {
       'X-Accel-Buffering': 'no'
     });
     res.write(': connected\n\n');
-    res.write('data: ' + JSON.stringify({ type: 'files', files: listFiles(uploadDir) }) + '\n\n');
+    res.write('data: ' + JSON.stringify({ type: 'files', files: listFiles(uploadDir, meta) }) + '\n\n');
     res.write('data: ' + JSON.stringify({ type: 'messages', messages }) + '\n\n');
     clients.add(res);
 

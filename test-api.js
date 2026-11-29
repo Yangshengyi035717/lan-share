@@ -12,7 +12,7 @@ async function main() {
   console.log('info      :', JSON.stringify(info));
 
   /* ---------- 文件 ---------- */
-  const up = await fetch(B + '/api/upload?name=' + encodeURIComponent(FILE), {
+  const up = await fetch(B + '/api/upload?name=' + encodeURIComponent(FILE) + '&from=' + encodeURIComponent('测试设备 A'), {
     method: 'POST',
     body: Buffer.from('hello lanshare 测试内容', 'utf8'),
     headers: { 'Content-Type': 'application/octet-stream' }
@@ -35,6 +35,21 @@ async function main() {
   });
   console.log('msg post  :', p1.status, await p1.text());
   console.log('msg list  :', JSON.stringify(await (await fetch(B + '/api/messages')).json()));
+
+  /* ---------- 文件消息 ---------- */
+  const pf = await fetch(B + '/api/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'file', name: FILE, from: '测试设备 A' })
+  });
+  console.log('file msg  :', pf.status, await pf.text());
+
+  const miss = await fetch(B + '/api/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'file', name: '不存在的文件.bin', from: '测试设备 A' })
+  });
+  console.log('miss file :', miss.status, await miss.text(), '（404 表示文件不存在）');
 
   /* ---------- SSE 实时推送：连上后另一台设备发消息 ---------- */
   await new Promise(resolve => {

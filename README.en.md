@@ -8,43 +8,46 @@ A single-file Windows desktop app (Electron) for moving files and text between d
 
 ## Download
 
-Grab `LanShare-1.0.0-portable.exe` from [Releases](https://github.com/Yangshengyi035717/lan-share/releases) — the binary ships only as a release asset, never in the repo.
+Grab `LanShare-1.1.0-portable.exe` from [Releases](https://github.com/Yangshengyi035717/lan-share/releases) — the binary ships only as a release asset, never in the repo.
 
 ## Features
 
 - **Zero setup**: double-click the exe, the server starts on port 8080 automatically
-- **File transfer**: any type, any size, multi-select; click to pick, drag & drop, or paste files directly; preview images, video, audio, PDF, TXT and MD inline, or download and delete
-- **Text / links**: chat-style message stream pushed over SSE — **a message sent from another device shows up instantly, no refresh needed**; every message has a one-click copy button and URLs become clickable
+- **Chat-style UI**: green bubbles are yours, white ones are others', with avatars, device name and time; the search box filters both messages and files
+- **File transfer**: any type, multi-select; the green "＋" in the chat sends a file as a file message (download / open), while the Files tab is a shared file list
+- **Live sync**: SSE push — a message sent from another device appears instantly, no refresh; unread counts show up while you are on the Files tab
+- **Text / links**: `Enter` sends, `Shift+Enter` for a newline, URLs become clickable, every message has one-click copy
 - **Cross-device**: phones, tablets and other computers on the same WiFi connect straight from the browser
 - **Details**: single-instance lock, automatic port fallback when 8080 is taken, virtual adapters (Hyper-V / WSL / VMware / VPN) filtered out, follows system dark mode, auto-reconnect on drop
 
 ## Quick start
 
-1. Download `LanShare-1.0.0-portable.exe` (~106 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
+1. Download `LanShare-1.1.0-portable.exe` (~106 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
 2. Double-click it (portable, no install; on first run choose "More info → Run anyway" if SmartScreen warns about an unknown publisher)
 3. The window title bar and status line show your LAN address, e.g. `192.168.0.105:8080`
 4. On your phone, join the same WiFi and open that address in a browser
 
 ## Usage
 
+**💬 Chat tab (default)**
+
+- Type in the composer: `Enter` sends, `Shift+Enter` adds a newline
+- Click the green "＋" to pick files → they upload first, then post as a file message (name, size, download / open)
+- You can also drag files into the chat area or press `Ctrl+V` to paste them — same result
+- Bubbles: yours green on the right, others' white on the left, with an avatar (auto-coloured per device), device name and time; each message can be copied
+- Messages from other devices arrive live, no refresh; while you are on the Files tab, unread counts pile up on the Chat tab
+
 **📁 Files tab**
 
-- Click the dashed area, drop files into it, or paste files with `Ctrl+V` anywhere on the page
-- Uploads show a live progress bar, then land in the shared file list
+- Shared file list: name, size, which device uploaded it, and when; actions are Open, Download and Delete
+- Click the dashed area or drop files to upload (uploads here only enter the library, no chat message)
 - "Open" appears only for previewable types (image / video / audio / PDF / TXT / MD); everything else uses "Download"
 - Deletion asks for confirmation and refreshes the list on every connected device
 
-**💬 Text / links tab**
+**Menu / header**
 
-- Type text or a link; `Enter` sends, `Shift+Enter` inserts a newline
-- Messages render as bubbles — yours on the right, others' on the left, with device label and time
-- Each message has a "Copy" action; URLs are clickable automatically
-- A red dot appears on the tab when a new message arrives while you are on the Files tab
-
-**Menu**
-
-- "LAN Share → Copy LAN address" puts the address on your clipboard
-- "LAN Share → Open storage folder" opens the upload directory
+- Click the LAN address in the header (e.g. `192.168.0.105:8080`) to copy it for your phone
+- "LAN Share → Copy LAN address" and "LAN Share → Open storage folder" work from the menu too
 
 ## Where files and messages live
 
@@ -57,9 +60,10 @@ Grab `LanShare-1.0.0-portable.exe` from [Releases](https://github.com/Yangshengy
 lan-share-electron/
 ├── main.js            # Electron main process: window, menu, single instance, port, storage dir
 ├── server.js          # Express backend: upload/download/preview/delete/messages/SSE (also runs standalone)
-├── index.html         # Front end: two tabs + message stream
+├── index.html         # Front end: chat-style layout with Chat / Files tabs
 ├── test-api.js        # Backend API self-test
 ├── ui-test.js         # UI end-to-end test over the DevTools protocol
+├── ui-shot.js         # Optional: seed demo data and capture desktop/mobile screenshots
 ├── build/icon.png     # App icon
 └── dist/              # Build output (gitignored, not committed)
 ```
@@ -94,12 +98,12 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR='https://npmmirror.com/mirrors/electron-bu
 | GET | `/` | Front-end page |
 | GET | `/api/info` | Port, LAN addresses, storage directory |
 | GET | `/api/files` | File list |
-| POST | `/api/upload?name=xxx` | Streamed upload (writes `.part`, then renames) |
+| POST | `/api/upload?name=xxx&from=device` | Streamed upload (writes `.part`, then renames; `from` optional) |
 | GET | `/api/download?name=xxx` | Download (`Content-Disposition: attachment`) |
 | GET | `/api/preview?name=xxx` | Inline preview |
 | DELETE | `/api/file?name=xxx` | Delete a file |
 | GET | `/api/messages` | Message history (last 200) |
-| POST | `/api/messages` | Send a message `{ text, from }` |
+| POST | `/api/messages` | Text `{ text, from }` or file message `{ type: "file", name, from }` |
 | DELETE | `/api/messages` | Clear messages |
 | GET | `/api/events` | SSE: file list, message history, new messages |
 
