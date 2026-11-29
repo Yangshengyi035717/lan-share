@@ -13,7 +13,7 @@
     </div>
     <div v-if="fallback" class="pptx-fallback">
       <div class="fallback-note">
-        <img src="/assets/icons/file-ppt.png" alt="">
+        <img :src="'/assets/icons/file-ppt.png'" alt="">
         <div>
           <strong>兼容模式预览</strong>
           <p>该 PPT 的版式包含当前渲染器不支持的元素，已按页提取文字内容；完整效果请下载后用 PowerPoint / WPS 查看。</p>

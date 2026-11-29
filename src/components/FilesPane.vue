@@ -1,7 +1,7 @@
 <template>
   <section id="pane-files" class="pane scroll" :class="{ active }">
     <div id="drop" class="drop" :class="{ over: dragging }" @click="pickFiles" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDrop">
-      <img class="ico" src="/assets/icons/ui-folder.png" alt="">
+      <img class="ico" :src="'/assets/icons/ui-folder.png'" alt="">
       拖拽文件到这里，或点击选择
       <div class="hint">任意类型 · 支持多选 · 上传后其他设备立即可见</div>
     </div>

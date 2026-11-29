@@ -9,12 +9,12 @@
   >
     <div id="chat" ref="chatEl" class="chat" :class="{ 'has-msgs': hasMessages }" @scroll="onScroll">
       <div v-if="!hasMessages" id="chatEmpty" class="chat-empty">
-        <img class="ico" src="/assets/icons/ui-chat.png" alt="">
+        <img class="ico" :src="'/assets/icons/ui-chat.png'" alt="">
         发条消息，或点左下角 ＋ 发送文件<br>
         同一 WiFi 的设备会实时收到，不用刷新
       </div>
       <div v-else-if="visibleMessages.length === 0" class="chat-empty">
-        <img class="ico" src="/assets/icons/ui-search.png" alt="">
+        <img class="ico" :src="'/assets/icons/ui-search.png'" alt="">
         没有匹配的消息
       </div>
       <MessageItem

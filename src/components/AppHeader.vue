@@ -1,7 +1,7 @@
 <template>
   <header class="head">
     <div class="brand">
-      <img class="logo" src="/assets/icons/app.png" alt="">
+      <img class="logo" :src="'/assets/icons/app.png'" alt="">
       <div class="titles">
         <div class="h1-row">
           <h1>局域网互传</h1>
@@ -22,7 +22,7 @@
       @input="onInput"
     >
       <template #prefix>
-        <img class="search-ico" src="/assets/icons/ui-search.png" alt="">
+        <img class="search-ico" :src="'/assets/icons/ui-search.png'" alt="">
       </template>
     </el-input>
   </header>

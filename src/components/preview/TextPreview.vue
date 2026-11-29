@@ -5,7 +5,7 @@
     </div>
     <div v-else-if="error" class="pv-error">{{ error }}</div>
     <div v-else-if="blocked" class="pv-note">
-      <img class="note-ico" src="/assets/icons/file-generic.png" alt="">
+      <img class="note-ico" :src="'/assets/icons/file-generic.png'" alt="">
       <p>文件较大（{{ fmtSize(file.size) }}），为避免卡顿，请在下载后查看。</p>
       <a class="mini" :href="downloadUrl(file.name)" :download="file.name">下载文件</a>
     </div>
