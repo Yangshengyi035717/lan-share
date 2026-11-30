@@ -12,9 +12,9 @@ Each GitHub Release ships all three platforms:
 
 | Platform | File | Notes |
 | --- | --- | --- |
-| Windows | `LanShare-1.2.1-portable.exe` | Portable, x64 |
-| macOS | `LanShare-1.2.1-mac-universal.dmg` | Universal for Intel and Apple Silicon (zip also provided) |
-| Linux | `LanShare-1.2.1-linux-x64.AppImage` | AppImage, x64 |
+| Windows | `LanShare-1.2.2-portable.exe` | Portable, x64 |
+| macOS | `LanShare-1.2.2-mac-universal.dmg` | Universal for Intel and Apple Silicon (zip also provided) |
+| Linux | `LanShare-1.2.2-linux-x64.AppImage` | AppImage, x64 |
 
 Binaries are release assets only, never committed to the repo.
 
@@ -31,29 +31,30 @@ Binaries are release assets only, never committed to the repo.
 - **Text / links**: `Enter` sends, `Shift+Enter` for a newline, URLs become clickable, every message has one-click copy
 - **Cross-device**: phones, tablets and other computers on the same WiFi connect straight from the browser
 - **Dark mode switch**: the moon / sun button next to the tabs flips between light and dark instantly and remembers your choice; first launch follows the system theme
+- **Zoom shortcuts**: the desktop app supports `Ctrl + +` / `Ctrl + -` / `Ctrl + 0`, including the numpad plus key, matching browser behavior
 - **Details**: single-instance lock, automatic port fallback when 8080 is taken, virtual adapters (Hyper-V / WSL / VMware / VPN) filtered out, auto-reconnect on drop
 
 ## Quick start
 
 **Windows**
 
-1. Download `LanShare-1.2.1-portable.exe` (~110 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
+1. Download `LanShare-1.2.2-portable.exe` (~110 MB) from [Releases](https://github.com/Yangshengyi035717/lan-share/releases)
 2. Double-click it (portable, no install; on first run choose "More info → Run anyway" if SmartScreen warns about an unknown publisher)
 3. The window title bar and status line show your LAN address, e.g. `192.168.0.105:8080`
 4. On your phone, join the same WiFi and open that address in a browser
 
 **macOS**
 
-1. Download `LanShare-1.2.1-mac-universal.dmg`, open it and drag "局域网互传" into Applications
+1. Download `LanShare-1.2.2-mac-universal.dmg`, open it and drag "局域网互传" into Applications
 2. The app is unsigned; on first launch right-click it and choose Open, or run:
    `xattr -cr "/Applications/局域网互传.app"`
 3. The window shows the LAN address; open it from your phone
 
 **Linux**
 
-1. Download `LanShare-1.2.1-linux-x64.AppImage`
+1. Download `LanShare-1.2.2-linux-x64.AppImage`
 2. Make it executable and run:
-   `chmod +x LanShare-1.2.1-linux-x64.AppImage && ./LanShare-1.2.1-linux-x64.AppImage`
+   `chmod +x LanShare-1.2.2-linux-x64.AppImage && ./LanShare-1.2.2-linux-x64.AppImage`
 3. If FUSE is missing, install `libfuse2` or run with `--appimage-extract-and-run`
 
 ## Usage

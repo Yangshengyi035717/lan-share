@@ -57,6 +57,46 @@ function windowTitle() {
   return APP_TITLE + '  ·  ' + lanUrl();
 }
 
+/* ---------------- 缩放快捷键 ---------------- */
+function changeZoom(action) {
+  const win = mainWindow;
+  if (!win || win.isDestroyed() || !win.webContents) return;
+  const wc = win.webContents;
+  const current = wc.getZoomLevel();
+  let next = current;
+  if (action === 'in') next = Math.min(8.8, current + 0.5);
+  else if (action === 'out') next = Math.max(-3, current - 0.5);
+  else if (action === 'reset') next = 0;
+  else return;
+  wc.setZoomLevel(next);
+}
+
+/*
+ * Electron 只给菜单 role 注册 Ctrl+= / Ctrl+- / Ctrl+0，
+ * 而 Ctrl++ 实际是 Ctrl+Shift+=，打包后不会触发浏览器式缩放。
+ * 这里统一拦截主键盘与小键盘的加号，保证桌面端和网页端行为一致。
+ */
+function setupZoomShortcuts(win) {
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || input.alt) return;
+
+    const primary = process.platform === 'darwin' ? input.meta : input.control;
+    if (!primary) return;
+
+    const key = String(input.key || '');
+    const code = String(input.code || '');
+    let action = null;
+
+    if (key === '+' || key === '=' || code === 'NumpadAdd') action = 'in';
+    else if (key === '-' || code === 'NumpadSubtract') action = 'out';
+    else if (key === '0' || code === 'Digit0' || code === 'Numpad0') action = 'reset';
+
+    if (!action) return;
+    event.preventDefault();
+    changeZoom(action);
+  });
+}
+
 /* ---------------- 菜单 ---------------- */
 function buildMenu() {
   const template = [
@@ -207,6 +247,7 @@ function createWindow() {
     }, remaining);
   });
   mainWindow.loadURL('http://127.0.0.1:' + session.port + '/');
+  setupZoomShortcuts(mainWindow);
 
   // 预览类链接交给系统默认应用/浏览器打开
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {

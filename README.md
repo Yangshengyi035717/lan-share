@@ -12,9 +12,9 @@ GitHub Release 同时提供三个平台：
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows | `LanShare-1.2.1-portable.exe` | 免安装便携版，x64 |
-| macOS | `LanShare-1.2.1-mac-universal.dmg` | Intel / Apple 芯片通用（同时提供 zip） |
-| Linux | `LanShare-1.2.1-linux-x64.AppImage` | 免安装 AppImage，x64 |
+| Windows | `LanShare-1.2.2-portable.exe` | 免安装便携版，x64 |
+| macOS | `LanShare-1.2.2-mac-universal.dmg` | Intel / Apple 芯片通用（同时提供 zip） |
+| Linux | `LanShare-1.2.2-linux-x64.AppImage` | 免安装 AppImage，x64 |
 
 所有产物只作为 Release 附件提供，不入仓库。
 
@@ -31,29 +31,30 @@ GitHub Release 同时提供三个平台：
 - **文字 / 链接**：Enter 发送、Shift+Enter 换行，链接自动可点，每条消息一键复制
 - **跨设备**：同一 WiFi 下的手机、平板、其他电脑，浏览器直连
 - **夜间模式**：页签右侧的月亮 / 太阳按钮一键切换日间与夜间主题，选择会记在本地；首次打开默认跟随系统深浅色
+- **界面缩放**：桌面端支持 `Ctrl + +` / `Ctrl + -` / `Ctrl + 0`，主键盘和小键盘加号均可，行为与网页端一致
 - **细节**：单实例运行、端口被占用自动顺延、虚拟网卡（Hyper-V / WSL / VMware / VPN）自动过滤、断线自动重连
 
 ## 快速开始
 
 **Windows**
 
-1. 从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.2.1-portable.exe`（约 110 MB）
+1. 从 [Releases](https://github.com/Yangshengyi035717/lan-share/releases) 下载 `LanShare-1.2.2-portable.exe`（约 110 MB）
 2. 双击运行（免安装；首次运行 SmartScreen 提示「未知发布者」时选「仍要运行」）
 3. 窗口标题栏与状态栏会显示本机局域网地址，例如 `192.168.0.105:8080`
 4. 手机连同一个 WiFi，浏览器输入这个地址即可
 
 **macOS**
 
-1. 下载 `LanShare-1.2.1-mac-universal.dmg`，打开后把「局域网互传」拖进 Applications
+1. 下载 `LanShare-1.2.2-mac-universal.dmg`，打开后把「局域网互传」拖进 Applications
 2. 应用未签名，首次启动请右键点应用选「打开」；若提示已损坏，在终端执行：
    `xattr -cr "/Applications/局域网互传.app"`
 3. 窗口顶部会显示局域网地址，手机浏览器打开即可
 
 **Linux**
 
-1. 下载 `LanShare-1.2.1-linux-x64.AppImage`
+1. 下载 `LanShare-1.2.2-linux-x64.AppImage`
 2. 赋予执行权限并运行：
-   `chmod +x LanShare-1.2.1-linux-x64.AppImage && ./LanShare-1.2.1-linux-x64.AppImage`
+   `chmod +x LanShare-1.2.2-linux-x64.AppImage && ./LanShare-1.2.2-linux-x64.AppImage`
 3. 若系统缺少 FUSE，可安装 `libfuse2`，或加 `--appimage-extract-and-run` 参数运行
 
 ## 使用说明
