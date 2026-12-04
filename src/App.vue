@@ -17,6 +17,17 @@
           文件<span id="fileCount" class="count">{{ files.length }}</span>
         </button>
         <button
+          id="donateBtn"
+          class="donate-btn"
+          type="button"
+          aria-label="赞赏我"
+          title="赞赏我"
+          @click="donateVisible = true"
+        >
+          <el-icon :size="15"><Coffee /></el-icon>
+          <span>赞赏我</span>
+        </button>
+        <button
           id="themeToggle"
           class="theme-toggle"
           type="button"
@@ -50,15 +61,17 @@
     </div>
 
     <PreviewDialog v-model="previewVisible" :file="previewFile" :device-name="deviceName" />
+    <DonateDialog v-model="donateVisible" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import { Moon, Sunny } from '@element-plus/icons-vue';
+import { Coffee, Moon, Sunny } from '@element-plus/icons-vue';
 import AppHeader from './components/AppHeader.vue';
 import ChatPane from './components/ChatPane.vue';
+import DonateDialog from './components/DonateDialog.vue';
 import FilesPane from './components/FilesPane.vue';
 import PreviewDialog from './components/preview/PreviewDialog.vue';
 import type { ChatMessage, ServerInfo, ShareFile } from './types';
@@ -84,6 +97,7 @@ const unread = ref(0);
 const query = ref('');
 const previewVisible = ref(false);
 const previewFile = ref<ShareFile | null>(null);
+const donateVisible = ref(false);
 const chatRef = ref<ChatPaneExpose | null>(null);
 const filesRef = ref<FilesPaneExpose | null>(null);
 const isDark = ref(document.documentElement.classList.contains('dark'));

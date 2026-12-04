@@ -242,8 +242,42 @@ h1 {
 
 .tab .badge.show { display: inline-block; }
 
-.theme-toggle {
+.donate-btn {
   margin-left: auto;
+  height: 34px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border: 1px solid rgba(201, 150, 58, 0.32);
+  border-radius: 999px;
+  background: linear-gradient(145deg, #fffaf0, var(--card));
+  color: #9a6726;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.donate-btn:hover {
+  border-color: rgba(201, 150, 58, 0.56);
+  box-shadow: 0 4px 14px rgba(190, 139, 42, 0.16);
+}
+
+.donate-btn:active { transform: scale(0.96); }
+
+.dark .donate-btn {
+  color: #e8bc70;
+  border-color: rgba(232, 188, 112, 0.28);
+  background: linear-gradient(145deg, #2a2113, var(--card));
+}
+
+.theme-toggle {
+  margin-left: 0;
   width: 34px;
   height: 34px;
   flex: none;

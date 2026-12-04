@@ -214,6 +214,28 @@ async function main() {
   await evalJS(ws, `document.getElementById('themeToggle').click(); 'ok'`);
   await sleep(200);
 
+  /* 9. 赞赏我弹窗：两张收款码都要加载出来 */
+  await evalJS(ws, `document.getElementById('donateBtn').click(); 'ok'`);
+  await sleep(500);
+  const donate = await evalJS(ws, `(() => {
+      const dlg = document.querySelector('.donate-dialog');
+      const imgs = [...document.querySelectorAll('.donate-dialog img')];
+      return {
+        open: !!dlg && getComputedStyle(dlg).display !== 'none',
+        title: dlg && dlg.querySelector('.donate-head-text h2')?.innerText,
+        images: imgs.map(i => ({ src: i.getAttribute('src'), w: i.naturalWidth, h: i.naturalHeight }))
+      };
+    })()`);
+  check(
+    '赞赏我弹窗与收款码',
+    donate.open && donate.title === '赞赏我' && donate.images.length === 2
+      && donate.images.every(i => i.w > 0 && i.h > 0),
+    JSON.stringify(donate)
+  );
+  await shot(ws, path.join(__dirname, 'ui-donate.png'));
+  await evalJS(ws, `document.querySelector('.donate-dialog .el-dialog__headerbtn').click(); 'ok'`);
+  await sleep(300);
+
   await shot(ws, path.join(__dirname, 'ui-text.png'));
 
   /* 8. 文件页签 */
